@@ -22,15 +22,18 @@ TZ = ZoneInfo("Europe/Zurich")
 
 def sheet_csv(rows):
     b = io.StringIO()
-    csv.writer(b).writerows([["Von", "Bis", "Hauptziel", "Land", "Wer", "Sicherheit", "Nächte", "Max. Entfernung (km)",
-                              "Unterwegs mit", "Notiz", "Quelle"], *rows])
+    csv.writer(b).writerows([["Von", "Bis", "Hauptziel", "Land", "Wer", "Sicherheit", "Nächte", "Max. Entfernung (km)", "Unterwegs mit", "Notiz", "Quelle"], *rows])
     return b.getvalue().encode()
 
 
 def test_trip_list_import_finds_places():
-    data = sheet_csv([["2009-10-01", "2009-10-08", "Korsika", "Frankreich", "Paar", "bestätigt", "", "625", "Auto · Schiff", "", ""],
-                      ["03.06.2017", "12.06.2017", "Mallorca (Porto Cristo)", "Spanien", "Familie", "", "9", "1'028", "Flug", "", ""],
-                      ["2016-07-13", "", "Sampletown that does not exist", "", "", "", "", "", "", "", ""]])
+    data = sheet_csv(
+        [
+            ["2009-10-01", "2009-10-08", "Korsika", "Frankreich", "Paar", "bestätigt", "", "625", "Auto · Schiff", "", ""],
+            ["03.06.2017", "12.06.2017", "Mallorca (Porto Cristo)", "Spanien", "Familie", "", "9", "1'028", "Flug", "", ""],
+            ["2016-07-13", "", "Sampletown that does not exist", "", "", "", "", "", "", "", ""],
+        ]
+    )
     r = detect_and_parse(data, "Reisen.csv")
     assert r.format == "trips-csv" and len(r.trips) == 3
     kors, mall, unknown = r.trips
@@ -77,8 +80,11 @@ def test_similar_trips_are_asked_once_and_rules_are_learned(engine):
     # new trips to the same place are handled by the rule – no new question
     rows = []
     d = datetime(2025, 9, 1, 8, tzinfo=TZ)
-    rows += [(int(d.timestamp()), *HOME, "Alex", "t", None, None), (int(d.replace(hour=12).timestamp()), 47.37, 8.54, "Alex", "t", None, None),
-             (int(d.replace(hour=18).timestamp()), *HOME, "Alex", "t", None, None)]
+    rows += [
+        (int(d.timestamp()), *HOME, "Alex", "t", None, None),
+        (int(d.replace(hour=12).timestamp()), 47.37, 8.54, "Alex", "t", None, None),
+        (int(d.replace(hour=18).timestamp()), *HOME, "Alex", "t", None, None),
+    ]
     engine.import_points(rows)
     engine.rebuild()
     assert engine.db.open_questions() == []
@@ -102,12 +108,14 @@ def test_split_and_merge(engine):
 def test_old_database_is_migrated(tmp_path):
     p = tmp_path / "old.db"
     c = sqlite3.connect(p)
-    c.executescript("CREATE TABLE trips (id INTEGER PRIMARY KEY, start_date TEXT NOT NULL, end_date TEXT NOT NULL,"
-                    " destination TEXT NOT NULL DEFAULT '', country TEXT NOT NULL DEFAULT '', who TEXT NOT NULL DEFAULT '',"
-                    " confidence TEXT NOT NULL DEFAULT 'tief', nights INTEGER NOT NULL DEFAULT 0, max_km REAL, lat REAL, lon REAL,"
-                    " transport TEXT NOT NULL DEFAULT '', reason TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',"
-                    " source TEXT NOT NULL DEFAULT '', locked INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0);"
-                    "INSERT INTO trips (start_date, end_date, destination) VALUES ('2020-01-01', '2020-01-02', 'Old');")
+    c.executescript(
+        "CREATE TABLE trips (id INTEGER PRIMARY KEY, start_date TEXT NOT NULL, end_date TEXT NOT NULL,"
+        " destination TEXT NOT NULL DEFAULT '', country TEXT NOT NULL DEFAULT '', who TEXT NOT NULL DEFAULT '',"
+        " confidence TEXT NOT NULL DEFAULT 'tief', nights INTEGER NOT NULL DEFAULT 0, max_km REAL, lat REAL, lon REAL,"
+        " transport TEXT NOT NULL DEFAULT '', reason TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',"
+        " source TEXT NOT NULL DEFAULT '', locked INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0);"
+        "INSERT INTO trips (start_date, end_date, destination) VALUES ('2020-01-01', '2020-01-02', 'Old');"
+    )
     c.close()
     db = Database(str(p))
     t = db.trips()[0]
@@ -116,8 +124,13 @@ def test_old_database_is_migrated(tmp_path):
 
 
 def test_owntracks_parse_and_auth(engine):
-    body = json.dumps([{"_type": "location", "lat": 46.1, "lon": 7.2, "tst": 1751364000, "acc": 12, "m": "a"},
-                       {"_type": "transition", "lat": 1, "lon": 1, "tst": 1}, {"_type": "location", "lat": 999, "lon": 1, "tst": 1751364000}])
+    body = json.dumps(
+        [
+            {"_type": "location", "lat": 46.1, "lon": 7.2, "tst": 1751364000, "acc": 12, "m": "a"},
+            {"_type": "transition", "lat": 1, "lon": 1, "tst": 1},
+            {"_type": "location", "lat": 999, "lon": 1, "tst": 1751364000},
+        ]
+    )
     rows = owntracks.parse(body.encode(), "Alex")
     assert rows == [(1751364000, 46.1, 7.2, "Alex", "owntracks", 12.0, "IN_PASSENGER_VEHICLE")]
     engine.s.owntracks = [{"user": "alex", "password": "secret-123", "label": "Alex"}]
@@ -147,9 +160,12 @@ def test_owntracks_parse_and_auth(engine):
 
 def test_trip_list_with_coordinates_is_still_a_trip_list():
     from worldmap import importers
-    csv = ("Von;Bis;Ziel;Land;Wer;Verkehrsmittel;Breitengrad;Längengrad\n"
-           "2019-08-01;2019-08-10;Sample Bay;Frankreich;Paar;Auto · Schiff;42.15;9.10\n"
-           "2020-02-01;2020-02-02;Somewhere;Schweiz;Alex;Zug;;\n").encode("utf-8-sig")
+
+    csv = (
+        "Von;Bis;Ziel;Land;Wer;Verkehrsmittel;Breitengrad;Längengrad\n"
+        "2019-08-01;2019-08-10;Sample Bay;Frankreich;Paar;Auto · Schiff;42.15;9.10\n"
+        "2020-02-01;2020-02-02;Somewhere;Schweiz;Alex;Zug;;\n"
+    ).encode("utf-8-sig")
     r = importers.detect_and_parse(csv, "list.csv")
     assert r.format == "trips-csv" and len(r.trips) == 2
     assert r.trips[0]["lat"] == 42.15 and r.trips[0]["who"] == "Paar"

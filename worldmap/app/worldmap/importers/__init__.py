@@ -3,6 +3,7 @@
 Every importer yields ``Point`` tuples. ``detect_and_parse`` sniffs the format
 from the content (never trusts the file name alone).
 """
+
 from __future__ import annotations
 
 import gzip
@@ -44,7 +45,7 @@ def _clean(points, person: str, result: ImportResult) -> None:
         if len(result.points) >= MAX_POINTS:
             result.warnings.append(f"nach {MAX_POINTS:,} Positionen abgebrochen – Datei aufteilen".replace(",", "'"))
             return
-        hint = (str(hint)[:200] if hint else None)
+        hint = str(hint)[:200] if hint else None
         result.points.append((int(ts), float(lat), float(lon), person, src, acc, hint))
 
 
@@ -106,7 +107,7 @@ def detect_and_parse(data: bytes, filename: str = "", person: str = "", tz: str 
             return res
         kind, pts = google.parse(obj, tz)
         if kind is None:
-            raise UserImportError("JSON nicht erkannt – erwartet wird ein Worldmap-Paket (\"worldmap\": 1) oder ein Google-Zeitachsen-Export")
+            raise UserImportError('JSON nicht erkannt – erwartet wird ein Worldmap-Paket ("worldmap": 1) oder ein Google-Zeitachsen-Export')
         res = ImportResult(format=kind)
         _clean(pts, person, res)
         _require(res)
@@ -138,9 +139,7 @@ def _trips(rows, fmt):
 
 def _require(res: ImportResult) -> None:
     if not res.points:
-        raise UserImportError(
-            f"keine brauchbaren Positionen gefunden (Format: {res.format}, {res.skipped} Zeilen ohne gültige Zeit oder Koordinaten)"
-        )
+        raise UserImportError(f"keine brauchbaren Positionen gefunden (Format: {res.format}, {res.skipped} Zeilen ohne gültige Zeit oder Koordinaten)")
 
 
 __all__ = ["detect_and_parse", "ImportResult", "UserImportError", "Point"]

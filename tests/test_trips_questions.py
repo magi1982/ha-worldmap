@@ -66,8 +66,7 @@ def test_suggest_rules():
 
 
 def test_question_text_and_helpers():
-    trip = {"start_date": "2025-07-11", "end_date": "2025-07-13", "nights": 2, "destination": "Sampletown",
-            "country": "Schweiz", "max_km": 123.4}
+    trip = {"start_date": "2025-07-11", "end_date": "2025-07-13", "nights": 2, "destination": "Sampletown", "country": "Schweiz", "max_km": 123.4}
     sug = Q.Suggestion("Paar", "tief", "alle gleichzeitig unterwegs")
     text = Q.question_text(trip, sug, True, {"Alex", "Sam"})
     assert text.startswith("Fr 11.07.–So 13.07.2025 · 2 Nächte · Sampletown, Schweiz (123 km)")
@@ -80,8 +79,7 @@ def test_question_text_and_helpers():
 
 
 def test_engine_rebuild_creates_trip_and_question(engine):
-    rows = [(p["ts"], p["lat"], p["lon"], p["person"], "test", None, None)
-            for p in holiday_points("Alex") + holiday_points("Sam")]
+    rows = [(p["ts"], p["lat"], p["lon"], p["person"], "test", None, None) for p in holiday_points("Alex") + holiday_points("Sam")]
     engine.import_points(rows)
     res = engine.rebuild()
     assert res["trips_created"] == 1
@@ -146,20 +144,25 @@ def test_short_day_outings_and_imported_trips(engine):
     from zoneinfo import ZoneInfo
 
     from conftest import HOME
+
     tz = ZoneInfo("Europe/Zurich")
 
     def ts(s):
         return int(datetime.fromisoformat(s).replace(tzinfo=tz).timestamp())
 
     engine.s.min_day_trip_km = 100
-    near = (HOME[0] + 0.5, HOME[1])          # ~55 km, back in the evening
-    far = (HOME[0] + 1.5, HOME[1])           # ~165 km
+    near = (HOME[0] + 0.5, HOME[1])  # ~55 km, back in the evening
+    far = (HOME[0] + 1.5, HOME[1])  # ~165 km
     pts = []
     for day, dest in (("2025-03-01", near), ("2025-03-08", far)):
-        pts += [(ts(f"{day}T08:00:00"), *HOME, "Alex", "t", None, None), (ts(f"{day}T12:00:00"), *dest, "Alex", "t", None, None),
-                (ts(f"{day}T20:00:00"), *HOME, "Alex", "t", None, None)]
-    engine.db.upsert_trip({"start_date": "2025-03-08", "end_date": "2025-03-08", "destination": "Listed", "who": "Familie",
-                           "confidence": "bestätigt", "source": "Reiseliste"})
+        pts += [
+            (ts(f"{day}T08:00:00"), *HOME, "Alex", "t", None, None),
+            (ts(f"{day}T12:00:00"), *dest, "Alex", "t", None, None),
+            (ts(f"{day}T20:00:00"), *HOME, "Alex", "t", None, None),
+        ]
+    engine.db.upsert_trip(
+        {"start_date": "2025-03-08", "end_date": "2025-03-08", "destination": "Listed", "who": "Familie", "confidence": "bestätigt", "source": "Reiseliste"}
+    )
     engine.import_points(pts)
     engine.rebuild()
     trips = engine.db.trips()
@@ -181,6 +184,7 @@ def test_persons_without_entity_are_skipped_when_polling(engine):
             if not entity:
                 raise ValueError("invalid entity id: ''")
             return []
+
     engine.ha = HA()
     engine.s.persons = [{"label": "Alex", "entity": "person.alex"}, {"label": "Sam", "entity": ""}, {"label": "Kim"}]
     assert engine.poll_once() == 0 and engine.backfill_history() == 0

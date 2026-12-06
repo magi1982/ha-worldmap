@@ -1,4 +1,5 @@
 """Shared fixtures. All data is invented – fictional people "Alex" and "Sam"."""
+
 import os
 import sys
 from pathlib import Path
@@ -33,16 +34,21 @@ def db(tmp_path):
 
 @pytest.fixture
 def settings():
-    return from_dict({
-        "persons": [
-            {"entity": "person.alex", "label": "Alex", "camera_models": "Phone A"},
-            {"entity": "person.sam", "label": "Sam"},
-        ],
-        "who_options": ["Paar", "Familie"],
-        "home_lat": HOME[0], "home_lon": HOME[1], "min_day_trip_km": 1, "route_service": "offline",
-        "routing": "off",
-        "school_holidays": ["2025-07-05..2025-08-10"],
-    })
+    return from_dict(
+        {
+            "persons": [
+                {"entity": "person.alex", "label": "Alex", "camera_models": "Phone A"},
+                {"entity": "person.sam", "label": "Sam"},
+            ],
+            "who_options": ["Paar", "Familie"],
+            "home_lat": HOME[0],
+            "home_lon": HOME[1],
+            "min_day_trip_km": 1,
+            "route_service": "offline",
+            "routing": "off",
+            "school_holidays": ["2025-07-05..2025-08-10"],
+        }
+    )
 
 
 @pytest.fixture
@@ -63,4 +69,5 @@ def _no_route_service(monkeypatch):
 
     def blocked(*a, **k):
         raise routeservice.RouteError("network blocked in tests")
+
     monkeypatch.setattr(routeservice, "_call", blocked)

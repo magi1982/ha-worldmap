@@ -1,5 +1,6 @@
 """0.13.0: real roads from a routing service for trips without GPS. Services are mocked – no network in tests.
 All positions are public places (cities), no personal data."""
+
 import io
 import json
 import urllib.error
@@ -54,7 +55,7 @@ def test_osrm_route_and_what_is_sent(monkeypatch):
     assert got[0] == list(ZURICH) and got[-1] == list(BERN) and len(got) == 4
     url = f.calls[0][0]
     assert url.startswith("https://routing.openstreetmap.de/routed-car/route/v1/driving/")
-    assert "8.5400,47.3800" in url and "8.5417" not in url          # rounded to ~2 km, never the exact place
+    assert "8.5400,47.3800" in url and "8.5417" not in url  # rounded to ~2 km, never the exact place
 
 
 def test_osrm_no_route_and_errors(monkeypatch):
@@ -66,7 +67,7 @@ def test_osrm_no_route_and_errors(monkeypatch):
 
 
 def test_a_far_detour_is_not_believed(monkeypatch):
-    monkeypatch.setattr(R, "_call", Fake(osrm_answer([ZURICH, (52.5, 13.4), BERN])))   # via Berlin
+    monkeypatch.setattr(R, "_call", Fake(osrm_answer([ZURICH, (52.5, 13.4), BERN])))  # via Berlin
     assert R.route("osm", ZURICH, BERN) == "none"
 
 
@@ -90,11 +91,11 @@ def test_polyline_decoder_known_value():
     # the example from Google's polyline documentation
     pts = R.decode_polyline("_p~iF~ps|U_ulLnnqC_mqNvxq`@")
     assert [[round(a, 3), round(b, 3)] for a, b in pts] == [[38.5, -120.2], [40.7, -120.95], [43.252, -126.453]]
-    assert R.decode_polyline("_p~i") == []                     # broken input never raises
+    assert R.decode_polyline("_p~i") == []  # broken input never raises
 
 
 def test_only_https_to_the_two_hosts(monkeypatch):
-    monkeypatch.undo()                                          # the real _call, without the test block
+    monkeypatch.undo()  # the real _call, without the test block
     for url in ("http://routing.openstreetmap.de/x", "https://evil.example/x", "file:///etc/passwd"):
         with pytest.raises(ValueError):
             R._call(url, {})
@@ -106,6 +107,7 @@ def test_http_errors_never_show_the_key(monkeypatch):
 
     def boom(req, timeout=0):
         raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, io.BytesIO(b"{}"))
+
     monkeypatch.setattr(R.urllib.request, "urlopen", boom)
     with pytest.raises(R.RouteError) as exc:
         R.google(ZURICH, BERN, "SECRET-KEY")
@@ -113,8 +115,8 @@ def test_http_errors_never_show_the_key(monkeypatch):
 
 
 def test_active_service():
-    assert R.active(from_dict({})) == "osm"                    # default
-    assert R.active(from_dict({"route_service": "google"})) == "offline"       # google without a key: nothing sent
+    assert R.active(from_dict({})) == "osm"  # default
+    assert R.active(from_dict({"route_service": "google"})) == "offline"  # google without a key: nothing sent
     assert R.active(from_dict({"route_service": "google", "google_maps_api_key": "k"})) == "google"
     assert R.active(from_dict({"route_service": "nonsense"})) == "osm"
 
@@ -126,16 +128,16 @@ def test_atlas_asks_once_and_caches(engine, tmp_path, monkeypatch):
     monkeypatch.setattr(R, "_call", f)
     at = A.Atlas(engine, str(tmp_path))
     first = at.est_route(ZURICH, BERN, "road")
-    assert first == at.ground_route(ZURICH, BERN)             # never waits: offline estimate first, leg queued
+    assert first == at.ground_route(ZURICH, BERN)  # never waits: offline estimate first, leg queued
     assert at.fill_roads() == 1 and len(f.calls) == 1
     runs = at.est_route(ZURICH, BERN, "road")
     pts = list(zip(runs[0][1][::2], runs[0][1][1::2], strict=True))
     assert pts[0] == ZURICH and pts[-1] == BERN and (47.2, 8.1) in pts
-    assert at.fill_roads() == 0 and len(f.calls) == 1        # asked only once
-    at2 = A.Atlas(engine, str(tmp_path))                       # after a restart: from the disk cache
+    assert at.fill_roads() == 0 and len(f.calls) == 1  # asked only once
+    at2 = A.Atlas(engine, str(tmp_path))  # after a restart: from the disk cache
     at2.est_route(ZURICH, BERN, "road")
     assert at2.fill_roads() == 0 and len(f.calls) == 1
-    assert at.est_route(ZURICH, BERN, "rail") == at.ground_route(ZURICH, BERN, "rail")   # trains: not asked
+    assert at.est_route(ZURICH, BERN, "rail") == at.ground_route(ZURICH, BERN, "rail")  # trains: not asked
 
 
 def test_atlas_falls_back_when_the_service_is_down(engine, tmp_path, monkeypatch):
@@ -147,12 +149,12 @@ def test_atlas_falls_back_when_the_service_is_down(engine, tmp_path, monkeypatch
     for a, b in legs:
         at.est_route(a, b, "road")
     at.fill_roads()
-    assert len(f.calls) == 3                                    # three errors: stop asking for now
+    assert len(f.calls) == 3  # three errors: stop asking for now
     assert not at.__dict__.get("_road_todo")
-    for a, b in legs:                                           # offline estimate, nothing queued again
+    for a, b in legs:  # offline estimate, nothing queued again
         assert at.est_route(a, b, "road") == at.ground_route(a, b)
     assert not at.__dict__.get("_road_todo")
-    assert not (tmp_path / "est-roads.json.gz").exists()       # failures are never stored
+    assert not (tmp_path / "est-roads.json.gz").exists()  # failures are never stored
 
 
 def test_reset_and_service_change(engine, tmp_path, monkeypatch):
@@ -163,9 +165,9 @@ def test_reset_and_service_change(engine, tmp_path, monkeypatch):
     at.fill_roads()
     fp = at.fingerprint()
     engine.s.route_service = "offline"
-    assert at.fingerprint() != fp                               # another service: the map is built again
-    assert at.est_route(ZURICH, BERN, "road") == at.ground_route(ZURICH, BERN)   # offline, no tiles: coarse estimate
+    assert at.fingerprint() != fp  # another service: the map is built again
+    assert at.est_route(ZURICH, BERN, "road") == at.ground_route(ZURICH, BERN)  # offline, no tiles: coarse estimate
     engine.s.route_service = "osm"
     assert at.reset_roads() == 1
     at.est_route(ZURICH, BERN, "road")
-    assert at.__dict__.get("_road_todo")                        # asked again
+    assert at.__dict__.get("_road_todo")  # asked again

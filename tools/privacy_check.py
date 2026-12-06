@@ -4,6 +4,7 @@ Generic checks run everywhere. Personal words (names, places) are NOT stored in 
 repository: put them, one per line, into the git-ignored file ``.privacy-terms`` or
 the ``PRIVACY_TERMS`` environment variable / GitHub secret (comma-separated).
 """
+
 import os
 import re
 import subprocess

@@ -9,6 +9,7 @@
 * Trips where only the country is known ("Griechenland", "Frankreich & Spanien") get a *place* question:
   the answer is a town, island or region, typed in freely; it puts the trip on the map.
 """
+
 from __future__ import annotations
 
 import json
@@ -74,9 +75,11 @@ def place_text(t: dict) -> str:
     where = t["destination"] or t["country"] or "ein unbekanntes Ziel"
     if t["country"] and t["country"] not in where:
         where += f", {t['country']}"
-    return (f"{qn.fmt_range(t['start_date'], t['end_date'])} · {'Tagesausflug' if n == 0 else f'{n} Nächte' if n != 1 else '1 Nacht'}"
-            f" · {where}. Wo genau wart ihr? Ort, Insel oder Region eintippen – dann kommt die Reise an die richtige Stelle"
-            " auf der Karte.")
+    return (
+        f"{qn.fmt_range(t['start_date'], t['end_date'])} · {'Tagesausflug' if n == 0 else f'{n} Nächte' if n != 1 else '1 Nacht'}"
+        f" · {where}. Wo genau wart ihr? Ort, Insel oder Region eintippen – dann kommt die Reise an die richtige Stelle"
+        " auf der Karte."
+    )
 
 
 def build(db, settings) -> int:
@@ -84,14 +87,23 @@ def build(db, settings) -> int:
     notified = {(k, v.replace(" ", "")) for k, v in db.clear_open_questions()}
     trips = db.trips()
     rank = qn.RANK.get(settings.ask_below, 2)
-    todo = [t for t in trips if t["source"] == "auto" and not t["locked"] and t["status"] == "trip"
-            and qn.RANK.get(t["confidence"], 0) < rank and t["lat"] is not None]
+    todo = [
+        t for t in trips if t["source"] == "auto" and not t["locked"] and t["status"] == "trip" and qn.RANK.get(t["confidence"], 0) < rank and t["lat"] is not None
+    ]
     groups: list[list[dict]] = []
     for t in sorted(todo, key=lambda t: t["start_date"]):
         kind = day_kind(t["start_date"], t["end_date"])
-        g = next((g for g in groups if day_kind(g[0]["start_date"], g[0]["end_date"]) == kind
-                  and (g[0]["who"] or "") == (t["who"] or "") and (g[0]["nights"] > 0) == (t["nights"] > 0)
-                  and haversine_km(g[0]["lat"], g[0]["lon"], t["lat"], t["lon"]) <= GROUP_KM), None)
+        g = next(
+            (
+                g
+                for g in groups
+                if day_kind(g[0]["start_date"], g[0]["end_date"]) == kind
+                and (g[0]["who"] or "") == (t["who"] or "")
+                and (g[0]["nights"] > 0) == (t["nights"] > 0)
+                and haversine_km(g[0]["lat"], g[0]["lon"], t["lat"], t["lon"]) <= GROUP_KM
+            ),
+            None,
+        )
         if g is None:
             groups.append([t])
         else:
@@ -109,18 +121,21 @@ def build(db, settings) -> int:
             db.add_question(first["id"], "group", group_text(g, sug), opts, sug, ids, notified=1 if key in notified else 0)
         else:
             opts = [*base, NO_TRIP]
-            prev = [t for t in by_start if t["id"] != first["id"] and t["end_date"] < first["start_date"]
-                    and (date.fromisoformat(first["start_date"]) - date.fromisoformat(t["end_date"])).days <= 2]
+            prev = [
+                t
+                for t in by_start
+                if t["id"] != first["id"]
+                and t["end_date"] < first["start_date"]
+                and (date.fromisoformat(first["start_date"]) - date.fromisoformat(t["end_date"])).days <= 2
+            ]
             if prev:
                 opts.append(MERGE)
             sug = first["who"] if first["who"] in base else None
-            db.add_question(first["id"], "who", single_text(first, sug), opts, sug,
-                            notified=1 if ("who", str(first["id"])) in notified else 0)
+            db.add_question(first["id"], "who", single_text(first, sug), opts, sug, notified=1 if ("who", str(first["id"])) in notified else 0)
         n += 1
     for t in trips:  # where exactly? (only the country is known)
         if not t["locked"] and place_unclear(t):
-            db.add_question(t["id"], "place", place_text(t), [PLACE_ROUND, PLACE_UNKNOWN], None,
-                            notified=1 if ("place", str(t["id"])) in notified else 0)
+            db.add_question(t["id"], "place", place_text(t), [PLACE_ROUND, PLACE_UNKNOWN], None, notified=1 if ("place", str(t["id"])) in notified else 0)
             n += 1
     return n
 
@@ -174,13 +189,11 @@ def answer(db, qid: int, ans: str, remember: bool = True) -> dict:
         c.execute("UPDATE questions SET answer = ?, answered_at = strftime('%s','now') WHERE id = ?", (ans, qid))
     if ans == SPLIT:
         for t in trips:
-            db.add_question(t["id"], "who", single_text(t, q["suggestion"]), [o for o in options if o != SPLIT],
-                            q["suggestion"])
+            db.add_question(t["id"], "who", single_text(t, q["suggestion"]), [o for o in options if o != SPLIT], q["suggestion"])
         return {**out, "split": True}
     if ans == MERGE and trips:
         t = trips[0]
-        prev = db.query("SELECT * FROM trips WHERE id != ? AND status = 'trip' AND end_date < ? ORDER BY end_date DESC LIMIT 1",
-                        (t["id"], t["start_date"]))
+        prev = db.query("SELECT * FROM trips WHERE id != ? AND status = 'trip' AND end_date < ? ORDER BY end_date DESC LIMIT 1", (t["id"], t["start_date"]))
         if prev:
             p = prev[0]
             nights = (date.fromisoformat(max(p["end_date"], t["end_date"])) - date.fromisoformat(p["start_date"])).days
@@ -227,15 +240,13 @@ def _answer_place(db, q: dict, ans: str) -> dict:
             legs = json.loads(t["legs"]) if t.get("legs") else []
         except ValueError:
             legs = []
-        here = {"name": ans, "country": (legs[0].get("country") if legs else "") or t["country"] or "",
-                "lat": round(hit[0], 4), "lon": round(hit[1], 4)}
+        here = {"name": ans, "country": (legs[0].get("country") if legs else "") or t["country"] or "", "lat": round(hit[0], 4), "lon": round(hit[1], 4)}
         i = next((n for n, x in enumerate(legs) if x.get("lat") is None), None)  # the stop without a point
         if i is None:
             legs = [{**here, "transport": t["transport"] or ""}] + legs[1:] if len(legs) <= 1 else legs
         else:
             legs[i] = {**legs[i], **here}
-        db.upsert_trip({"legs": json.dumps(legs, ensure_ascii=False), "radius_km": hit[2], "approx": 1,
-                        "destination": new[:120], "locked": 1}, t["id"])
+        db.upsert_trip({"legs": json.dumps(legs, ensure_ascii=False), "radius_km": hit[2], "approx": 1, "destination": new[:120], "locked": 1}, t["id"])
         out["place"] = [round(hit[0], 4), round(hit[1], 4)]
     with db.tx() as c:
         c.execute("UPDATE questions SET answer = ?, answered_at = strftime('%s','now') WHERE id = ?", (ans, q["id"]))

@@ -9,10 +9,19 @@ def test_haversine_known_distance():
     assert 94 < haversine_km(47.378, 8.540, 46.949, 7.439) < 97
 
 
-@pytest.mark.parametrize("raw,expected", [
-    ("47.5", 47.5), ("47,5", 47.5), (8, 8.0),
-    ("47 deg 31' 12.00\" N", 47.52), ("8 deg 30' 0.00\" W", -8.5), ("-33.9", -33.9), ("", None), ("abc", None),
-])
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("47.5", 47.5),
+        ("47,5", 47.5),
+        (8, 8.0),
+        ("47 deg 31' 12.00\" N", 47.52),
+        ("8 deg 30' 0.00\" W", -8.5),
+        ("-33.9", -33.9),
+        ("", None),
+        ("abc", None),
+    ],
+)
 def test_parse_coordinate(raw, expected):
     v = parse_coordinate(raw)
     assert (v is None and expected is None) or v == pytest.approx(expected, abs=1e-4)

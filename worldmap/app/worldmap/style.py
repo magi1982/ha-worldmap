@@ -7,6 +7,7 @@ Stored in ``<data>/style.json``::
 Every save creates a version; the last ``MAX_VERSIONS`` are kept so the user can go back.
 Everything is validated against a fixed schema – unknown keys are dropped, values are clamped.
 """
+
 from __future__ import annotations
 
 import copy
@@ -31,52 +32,95 @@ MAX_VERSIONS = 20
 B, N, E, C = "bool", "num", "enum", "color"
 SCHEMA: dict = {
     "areas": {  # semi-transparent areas around places (Trips map)
-        "show": (B, True), "opacity": (N, 1.0, 0.1, 1.0), "size": (N, 1.0, 0.5, 3.0), "outline": (B, True),
-        "shape": (E, "organic", ("organic", "circles")), "connect": (N, 1.0, 0.0, 3.0), "smooth": (N, 1.0, 0.3, 2.5),
-        "outline_width": (N, 1.4, 0.0, 6.0), "outline_color": (E, "fill", ("fill", "darker", "white", "none")),
+        "show": (B, True),
+        "opacity": (N, 1.0, 0.1, 1.0),
+        "size": (N, 1.0, 0.5, 3.0),
+        "outline": (B, True),
+        "shape": (E, "organic", ("organic", "circles")),
+        "connect": (N, 1.0, 0.0, 3.0),
+        "smooth": (N, 1.0, 0.3, 2.5),
+        "outline_width": (N, 1.4, 0.0, 6.0),
+        "outline_color": (E, "fill", ("fill", "darker", "white", "none")),
     },
     "map": {
-        "rivers": (B, True), "provinces": (B, True), "labels": (E, "normal", ("many", "normal", "few", "off")),
-        "theme": (E, "auto", ("auto", "light", "dark")), "palette": (E, "neon", PALETTES),
-        "basemap": (E, "standard", BASEMAPS), "gaps": (E, "dotted", ("dotted", "straight", "open")),
+        "rivers": (B, True),
+        "provinces": (B, True),
+        "labels": (E, "normal", ("many", "normal", "few", "off")),
+        "theme": (E, "auto", ("auto", "light", "dark")),
+        "palette": (E, "neon", PALETTES),
+        "basemap": (E, "standard", BASEMAPS),
+        "gaps": (E, "dotted", ("dotted", "straight", "open")),
         "look": (E, "classic", LOOKS),  # how places and flights are drawn: classic dots and lines, or a game look
     },
     "est": {  # estimated way for trips without GPS (car, train, ferry)
-        "show": (B, True), "dash": (E, "solid", DASHES), "opacity": (N, 0.7, 0.2, 1.0), "ferry": (B, True),
+        "show": (B, True),
+        "dash": (E, "solid", DASHES),
+        "opacity": (N, 0.7, 0.2, 1.0),
+        "ferry": (B, True),
         "curve": (N, 1.0, 0.0, 2.5),
     },
     "anim": {
-        "on": (B, True), "planes": (B, True), "trains": (B, True), "cars": (B, True), "ferries": (B, True),
-        "hide_line": (B, True), "speed": (N, 1.0, 0.25, 4.0), "size": (N, 1.0, 0.5, 2.0),
+        "on": (B, True),
+        "planes": (B, True),
+        "trains": (B, True),
+        "cars": (B, True),
+        "ferries": (B, True),
+        "hide_line": (B, True),
+        "speed": (N, 1.0, 0.25, 4.0),
+        "size": (N, 1.0, 0.5, 2.0),
         "plane_speed": (N, 1.0, 0.25, 4.0),
-        "min_km_plane": (N, 0, 0, 5000), "min_km_train": (N, 0, 0, 2000), "min_km_car": (N, 150, 0, 2000),
-        "min_km_ferry": (N, 0, 0, 2000), "max_count": (N, 60, 5, 300),
+        "min_km_plane": (N, 0, 0, 5000),
+        "min_km_train": (N, 0, 0, 2000),
+        "min_km_car": (N, 150, 0, 2000),
+        "min_km_ferry": (N, 0, 0, 2000),
+        "max_count": (N, 60, 5, 300),
     },
     "trips": {  # Trips map
-        "arc_height": (N, 1.0, 0.3, 2.5), "line_width": (N, 1.0, 0.5, 3.0), "airports": (B, True),
-        "labels": (E, "normal", ("all", "normal", "few", "off")), "dot_size": (N, 1.0, 0.5, 2.5),
+        "arc_height": (N, 1.0, 0.3, 2.5),
+        "line_width": (N, 1.0, 0.5, 3.0),
+        "airports": (B, True),
+        "labels": (E, "normal", ("all", "normal", "few", "off")),
+        "dot_size": (N, 1.0, 0.5, 2.5),
         "label_size": (N, 1.0, 0.7, 1.8),
     },
     "tracks": {  # Tracks map
-        "width": (N, 1.0, 0.4, 3.0), "opacity": (N, 1.0, 0.2, 1.0), "everyday_opacity": (N, 0.7, 0.1, 1.0),
-        "glow": (B, False), "airports": (B, True),
+        "width": (N, 1.0, 0.4, 3.0),
+        "opacity": (N, 1.0, 0.2, 1.0),
+        "everyday_opacity": (N, 0.7, 0.1, 1.0),
+        "glow": (B, False),
+        "airports": (B, True),
     },
     "places": {  # Places & days map
-        "size_min": (N, 3.0, 1.0, 12.0), "size_max": (N, 16.0, 4.0, 40.0),
-        "size_by": (E, "days", ("days", "visits", "same")), "style": (E, "filled", ("filled", "ring", "glow")),
-        "color_by": (E, "person", ("person", "year", "days")), "names": (E, "big", ("none", "big", "all")),
-        "name_size": (N, 1.0, 0.6, 2.0), "name_min_days": (N, 2, 0, 60), "collide": (B, True),
+        "size_min": (N, 3.0, 1.0, 12.0),
+        "size_max": (N, 16.0, 4.0, 40.0),
+        "size_by": (E, "days", ("days", "visits", "same")),
+        "style": (E, "filled", ("filled", "ring", "glow")),
+        "color_by": (E, "person", ("person", "year", "days")),
+        "names": (E, "big", ("none", "big", "all")),
+        "name_size": (N, 1.0, 0.6, 2.0),
+        "name_min_days": (N, 2, 0, 60),
+        "collide": (B, True),
         "opacity": (N, 0.85, 0.2, 1.0),
     },
     "regions": {  # Regions map
-        "border_color": (C, ""), "border_width": (N, 1.0, 0.0, 4.0), "border_opacity": (N, 0.6, 0.0, 1.0),
-        "borders": (E, "visited", ("visited", "all", "none")), "country_width": (N, 1.8, 0.0, 5.0),
-        "fill_by": (E, "first", ("first", "days", "stay")), "fill_opacity": (N, 0.8, 0.1, 1.0),
+        "border_color": (C, ""),
+        "border_width": (N, 1.0, 0.0, 4.0),
+        "border_opacity": (N, 0.6, 0.0, 1.0),
+        "borders": (E, "visited", ("visited", "all", "none")),
+        "country_width": (N, 1.8, 0.0, 5.0),
+        "fill_by": (E, "first", ("first", "days", "stay")),
+        "fill_opacity": (N, 0.8, 0.1, 1.0),
         "names": (B, True),
     },
     "timelapse": {  # the travel film
-        "cinema": (B, True), "skip_everyday": (B, True), "glow": (B, True), "speed": (N, 1.0, 0.25, 4.0),
-        "cards": (B, True), "chapters": (B, True), "counters": (B, True), "min_km": (N, 0, 0, 3000),
+        "cinema": (B, True),
+        "skip_everyday": (B, True),
+        "glow": (B, True),
+        "speed": (N, 1.0, 0.25, 4.0),
+        "cards": (B, True),
+        "chapters": (B, True),
+        "counters": (B, True),
+        "min_km": (N, 0, 0, 3000),
         "pause": (N, 1.0, 0.0, 3.0),
     },
 }
@@ -220,9 +264,13 @@ class StyleStore:
 
     @staticmethod
     def get_unlocked(data: dict) -> dict:
-        return {"style": data["current"], "default": validate({}),
-                "versions": [{"id": v["id"], "ts": v.get("ts", 0), "note": v.get("note", "")} for v in reversed(data["versions"])],
-                "presets": data.get("presets") or _presets(None), "preset_default": data.get("preset_default", -1)}
+        return {
+            "style": data["current"],
+            "default": validate({}),
+            "versions": [{"id": v["id"], "ts": v.get("ts", 0), "note": v.get("note", "")} for v in reversed(data["versions"])],
+            "presets": data.get("presets") or _presets(None),
+            "preset_default": data.get("preset_default", -1),
+        }
 
 
 def _name(v, i: int) -> str:

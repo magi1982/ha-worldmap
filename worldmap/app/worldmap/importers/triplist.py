@@ -4,6 +4,7 @@ Typical columns (German or English, any order): Von/Start, Bis/Ende, Ziel/Hauptz
 Land, Wer, Sicherheit, Nächte, Verkehrsmittel/Unterwegs mit, Notiz, Quelle, Entfernung.
 Destinations without coordinates are looked up in the bundled gazetteer (regions first).
 """
+
 from __future__ import annotations
 
 import json
@@ -32,8 +33,19 @@ LAT = ("lat", "latitude", "breite", "breitengrad")
 LON = ("lon", "lng", "longitude", "laenge", "lange", "laengengrad", "langengrad")
 
 COUNTRY_CC = {v.lower(): k for k, v in places.COUNTRY_DE.items()}
-COUNTRY_CC.update({"grossbritannien": "GB", "vereinigtes königreich": "GB", "uk": "GB", "united kingdom": "GB",
-                   "england": "GB", "schottland": "GB", "wales": "GB", "holland": "NL", "usa": "US"})
+COUNTRY_CC.update(
+    {
+        "grossbritannien": "GB",
+        "vereinigtes königreich": "GB",
+        "uk": "GB",
+        "united kingdom": "GB",
+        "england": "GB",
+        "schottland": "GB",
+        "wales": "GB",
+        "holland": "NL",
+        "usa": "US",
+    }
+)
 
 
 def looks_like_trip_list(header: list) -> bool:
@@ -90,8 +102,7 @@ def _when(start, end, when, nights: int | None = None) -> dict | None:
             b2 = (date.fromisoformat(a2) + timedelta(days=nights or 0)).isoformat()
         if b2 < a2:
             a2, b2 = b2, a2
-        return {"start_date": a2, "end_date": b2, "date_prec": "day",
-                "nights": (date.fromisoformat(b2) - date.fromisoformat(a2)).days}
+        return {"start_date": a2, "end_date": b2, "date_prec": "day", "nights": (date.fromisoformat(b2) - date.fromisoformat(a2)).days}
     return w
 
 
@@ -99,8 +110,7 @@ def _fold(s: str) -> str:
     return places._fold(s)
 
 
-def geocode(name: str, country: str = "", home: tuple | None = None,
-            max_km: float | None = None) -> tuple[float, float, float | None, str] | None:
+def geocode(name: str, country: str = "", home: tuple | None = None, max_km: float | None = None) -> tuple[float, float, float | None, str] | None:
     """(lat, lon, radius_km, kind) for a free-text destination like "Mallorca (Porto Cristo)".
 
     ``kind`` is "place" (a town, region or airport town) or "country" – then only the country is known and the
@@ -124,7 +134,8 @@ def geocode(name: str, country: str = "", home: tuple | None = None,
             return abs(haversine_km(home[0], home[1], h["lat"], h["lon"]) - max_km)
 
         def fits(h):
-            return off(h) <= max(60.0, max_km * .35)
+            return off(h) <= max(60.0, max_km * 0.35)
+
     for n, part in enumerate(parts + words):
         part = part.strip(" )·")
         if len(part) < 3:
@@ -187,7 +198,7 @@ def parse_stations(text: str, country: str = "") -> list[dict]:
         if part[-1] in ")]":  # "Teneriffa (Flug · Auto)" or "[…]": the last bracket holds the transport
             i = max(part.rfind("("), part.rfind("["))
             if i > 0:
-                name, tr = part[:i].strip(), part[i + 1:-1].strip()
+                name, tr = part[:i].strip(), part[i + 1 : -1].strip()
         parts = [w.strip() for w in tr.split("·") if w.strip() in TRANSPORT_WORDS]
         tr = " · ".join(parts) or "Auto"
         code = re.match(r"^✈\s*([A-Za-z]{3})$", name)
@@ -197,8 +208,7 @@ def parse_stations(text: str, country: str = "") -> list[dict]:
             continue
         g = geocode(name[:80], country)
         if g and g[3] == "place":
-            out.append({"name": name[:80], "country": country, "lat": round(g[0], 4), "lon": round(g[1], 4),
-                        "transport": tr})
+            out.append({"name": name[:80], "country": country, "lat": round(g[0], 4), "lon": round(g[1], 4), "transport": tr})
         else:  # not found offline: a stop without a point, it gets the "where exactly?" question
             out.append({"name": name[:80], "country": country, "lat": None, "lon": None, "transport": tr})
     return out
@@ -210,11 +220,26 @@ def parse_rows(rows: list) -> tuple[dict, list[dict], int]:
     if hi is None:
         return {}, [], 0
     header = ["" if x is None else str(x) for x in rows[hi]]
-    col = {k: _find(header, names, exact=k in ("start", "end", "lat", "lon", "when"))
-           for k, names in (("start", START), ("end", END), ("dest", DEST), ("country", COUNTRY), ("who", WHO),
-                            ("conf", CONF), ("nights", NIGHTS), ("transport", TRANSPORT), ("note", NOTE),
-                            ("source", SOURCE), ("km", KM), ("lat", LAT), ("lon", LON), ("stations", STATIONS),
-                            ("when", WHEN))}
+    col = {
+        k: _find(header, names, exact=k in ("start", "end", "lat", "lon", "when"))
+        for k, names in (
+            ("start", START),
+            ("end", END),
+            ("dest", DEST),
+            ("country", COUNTRY),
+            ("who", WHO),
+            ("conf", CONF),
+            ("nights", NIGHTS),
+            ("transport", TRANSPORT),
+            ("note", NOTE),
+            ("source", SOURCE),
+            ("km", KM),
+            ("lat", LAT),
+            ("lon", LON),
+            ("stations", STATIONS),
+            ("when", WHEN),
+        )
+    }
     names = {k: header[v] for k, v in col.items() if v is not None}
 
     def cell(row, k):
@@ -222,7 +247,7 @@ def parse_rows(rows: list) -> tuple[dict, list[dict], int]:
         return row[i] if i is not None and i < len(row) else None
 
     trips, skipped = [], 0
-    for row in rows[hi + 1:]:
+    for row in rows[hi + 1 :]:
         try:
             nights = max(0, min(3650, int(float(str(cell(row, "nights")).replace(",", ".")))))
         except (TypeError, ValueError):
@@ -232,14 +257,18 @@ def parse_rows(rows: list) -> tuple[dict, list[dict], int]:
         if not when or not dest:
             skipped += 1 if any(c not in (None, "") for c in row) else 0
             continue
-        t = {"start_date": when["start_date"], "end_date": when["end_date"], "date_prec": when["date_prec"],
-             "destination": dest,
-             "country": str(cell(row, "country") or "").strip()[:60],
-             "who": str(cell(row, "who") or "").strip()[:60],
-             "transport": str(cell(row, "transport") or "").strip()[:80],
-             "note": str(cell(row, "note") or "").strip()[:1000],
-             "source": (str(cell(row, "source") or "").strip() or "Import")[:80],
-             "nights": when["nights"]}
+        t = {
+            "start_date": when["start_date"],
+            "end_date": when["end_date"],
+            "date_prec": when["date_prec"],
+            "destination": dest,
+            "country": str(cell(row, "country") or "").strip()[:60],
+            "who": str(cell(row, "who") or "").strip()[:60],
+            "transport": str(cell(row, "transport") or "").strip()[:80],
+            "note": str(cell(row, "note") or "").strip()[:1000],
+            "source": (str(cell(row, "source") or "").strip() or "Import")[:80],
+            "nights": when["nights"],
+        }
         conf = str(cell(row, "conf") or "").strip().lower()
         t["confidence"] = conf if conf in CONFIDENCE else ("bestätigt" if t["who"] else "tief")
         km = cell(row, "km")

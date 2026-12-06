@@ -9,6 +9,7 @@ The output has the same shape the interactive map expects:
 
 Everything is computed from points, segments and trips and cached by a data fingerprint.
 """
+
 from __future__ import annotations
 
 import gzip
@@ -34,8 +35,7 @@ from .timeparse import local_date
 def _code_version() -> str:
     h = hashlib.sha256()
     here = Path(__file__).parent
-    for name in ("atlas.py", "modes.py", "airports.py", "places.py", "roads.py", "importers/triplist.py",
-                 "data/airports.json"):
+    for name in ("atlas.py", "modes.py", "airports.py", "places.py", "roads.py", "importers/triplist.py", "data/airports.json"):
         try:
             h.update((here / name).read_bytes())
         except OSError:
@@ -45,7 +45,7 @@ def _code_version() -> str:
 
 def _rev(flat: list) -> list:
     """[lat, lon, lat, lon, ...] the other way round."""
-    return [c for i in range(len(flat) - 2, -1, -2) for c in flat[i:i + 2]]
+    return [c for i in range(len(flat) - 2, -1, -2) for c in flat[i : i + 2]]
 
 
 def _legs(raw) -> list:
@@ -54,8 +54,7 @@ def _legs(raw) -> list:
         return []
     try:
         legs = json.loads(raw) if isinstance(raw, str) else raw
-        return [x for x in legs if isinstance(x, dict) and isinstance(x.get("lat"), (int, float))
-                and isinstance(x.get("lon"), (int, float))][:20]
+        return [x for x in legs if isinstance(x, dict) and isinstance(x.get("lat"), (int, float)) and isinstance(x.get("lon"), (int, float))][:20]
     except (ValueError, TypeError):
         return []
 
@@ -79,17 +78,19 @@ def _geocode(name: str, country: str, home: tuple, max_km):
     except (ValueError, TypeError):
         return None
 
+
 log = logging.getLogger(__name__)
 
 MODES = ("fly", "rail", "road", "ferry", "foot")
 TCLS = {"road": 0, "rail": 1, "foot": 2}
-CELL = 0.02          # degrees latitude; longitude uses CELL * 1.4
-FAR_KM = 150         # trips farther than this get a named destination group
-GROUP_KM = 80        # destinations closer than this are merged into one label
-STAY_M = 250         # radius of a stay
+CELL = 0.02  # degrees latitude; longitude uses CELL * 1.4
+FAR_KM = 150  # trips farther than this get a named destination group
+GROUP_KM = 80  # destinations closer than this are merged into one label
+STAY_M = 250  # radius of a stay
 STAY_MIN_S = 20 * 60
 WD = ("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
 STATIC = Path(__file__).with_name("static")
+
 
 def wd(day: str) -> str:
     d = date.fromisoformat(day)
@@ -111,9 +112,12 @@ class Atlas:
     def fingerprint(self) -> str:
         db = self.engine.db
         parts = (
-            db.scalar("SELECT COUNT(*) FROM points"), db.scalar("SELECT MAX(id) FROM points"),
-            db.scalar("SELECT COUNT(*) FROM trips"), db.scalar("SELECT MAX(updated_at) FROM trips"),
-            db.scalar("SELECT SUM(id) FROM trips"), db.scalar("SELECT COUNT(*) FROM segments"),
+            db.scalar("SELECT COUNT(*) FROM points"),
+            db.scalar("SELECT MAX(id) FROM points"),
+            db.scalar("SELECT COUNT(*) FROM trips"),
+            db.scalar("SELECT MAX(updated_at) FROM trips"),
+            db.scalar("SELECT SUM(id) FROM trips"),
+            db.scalar("SELECT COUNT(*) FROM segments"),
             json.dumps([self.engine.s.labels, self.engine.s.who_options, self.engine.home, routeservice.active(self.engine.s)]),
         )
         # stable across restarts, and new with every add-on version (new code = new map data)
@@ -137,8 +141,7 @@ class Atlas:
             if f.exists():
                 try:
                     data = json.loads(gzip.decompress(f.read_bytes()))
-                    return {k: gzip.compress(json.dumps(v, separators=(",", ":"), ensure_ascii=False).encode(), 6)
-                            for k, v in data.items()}
+                    return {k: gzip.compress(json.dumps(v, separators=(",", ":"), ensure_ascii=False).encode(), 6) for k, v in data.items()}
                 except (OSError, ValueError):
                     pass
         data = self.build()
@@ -148,12 +151,10 @@ class Atlas:
             try:
                 for old in self.cache_dir.glob("atlas-*.json.gz"):
                     old.unlink()
-                (self.cache_dir / f"atlas-{fp}.json.gz").write_bytes(
-                    gzip.compress(json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode(), 6))
+                (self.cache_dir / f"atlas-{fp}.json.gz").write_bytes(gzip.compress(json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode(), 6))
             except OSError as exc:
                 log.warning("atlas cache not written: %s", exc)
-        out = {k: gzip.compress(json.dumps(v, separators=(",", ":"), ensure_ascii=False).encode(), 6)
-               for k, v in data.items()}
+        out = {k: gzip.compress(json.dumps(v, separators=(",", ":"), ensure_ascii=False).encode(), 6) for k, v in data.items()}
         if pending:
             out["pending"] = True
             ev = getattr(self.engine, "routes_wanted", None)
@@ -192,8 +193,7 @@ class Atlas:
     def _save_roads(self) -> None:
         if self.cache_dir and self.__dict__.get("_road_dirty"):
             try:
-                (self.cache_dir / "est-roads.json.gz").write_bytes(
-                    gzip.compress(json.dumps(self._road_cache, separators=(",", ":")).encode(), 6))
+                (self.cache_dir / "est-roads.json.gz").write_bytes(gzip.compress(json.dumps(self._road_cache, separators=(",", ":")).encode(), 6))
                 self._road_dirty = False
             except OSError as exc:
                 log.warning("road cache not written: %s", exc)
@@ -425,11 +425,9 @@ class Atlas:
             mode = mode_of_pair(prev, p, dkm)
             if seg and seg["mode"] == "flight":
                 mode = "fly"
-            if air and (air["person"] != p["person"] or prev["ts"] != air["ts"]
-                        or (dt > 5400 and airports.snap(prev["lat"], prev["lon"], 25, 15))):
+            if air and (air["person"] != p["person"] or prev["ts"] != air["ts"] or (dt > 5400 and airports.snap(prev["lat"], prev["lon"], 25, 15))):
                 air = None  # landed: a new piece after a long stop at an airport is a new flight
-            if (air and mode != "fly" and dkm / max(1e-6, dt / 3600) >= 150
-                    and not airports.snap(prev["lat"], prev["lon"], 25, 15)):
+            if air and mode != "fly" and dkm / max(1e-6, dt / 3600) >= 150 and not airports.snap(prev["lat"], prev["lon"], 25, 15):
                 mode = "fly"  # still in the air between two sparse points of the same flight
             tid = tid_of_day.get(day, -1)
             if tid in no_fly and mode in ("fly", "jump") and dkm >= 20:
@@ -452,8 +450,7 @@ class Atlas:
                 elif dkm > 3 and ((seg and seg["mode"] == "none") or dt > 3600 or dkm > 50):
                     # a long gap without a route: no solid line – the map shows it as a soft dotted link
                     if dkm <= 1500:
-                        g = [di, TCLS.get(mode, 0), round(prev["lat"], 4), round(prev["lon"], 4),
-                             round(p["lat"], 4), round(p["lon"], 4), pi]
+                        g = [di, TCLS.get(mode, 0), round(prev["lat"], 4), round(prev["lon"], 4), round(p["lat"], 4), round(p["lon"], 4), pi]
                         if dkm >= 20 and mode in ("road", "rail"):  # long gaps follow the main roads / railways
                             via = _net_route(mode, g[2], g[3], g[4], g[5])
                             if via:
@@ -487,9 +484,18 @@ class Atlas:
                     a_ap = airports.snap(prev["lat"], prev["lon"])
                     a_off = haversine_km(prev["lat"], prev["lon"], a_ap[2], a_ap[3]) if a_ap else None
                     # [7]: how far the recorded point was from the airport – far means the airport is a guess
-                    flights.append([day, [a_ap[2], a_ap[3]] if a_ap else [round(prev["lat"], 4), round(prev["lon"], 4)],
-                                    b_pt, round(tod(prev["ts"]), 4), pi, a_ap[0] if a_ap else "", b_ap[0] if b_ap else "",
-                                    [a_off, b_off]])
+                    flights.append(
+                        [
+                            day,
+                            [a_ap[2], a_ap[3]] if a_ap else [round(prev["lat"], 4), round(prev["lon"], 4)],
+                            b_pt,
+                            round(tod(prev["ts"]), 4),
+                            pi,
+                            a_ap[0] if a_ap else "",
+                            b_ap[0] if b_ap else "",
+                            [a_off, b_off],
+                        ]
+                    )
                 # a next piece that starts right here belongs to this flight (sparse points while flying)
                 air = {"i": air["i"] if air else len(flights) - 1, "ts": p["ts"], "person": p["person"]}
                 prev = p
@@ -515,8 +521,7 @@ class Atlas:
             prev = p
         flush()
         # pieces that start and end at the same airport (taxiing, holding patterns) are no flights
-        flights[:] = [f for f in flights if not (f[5] and f[5] == f[6])
-                      and haversine_km(*f[1], *f[2]) >= MIN_FLIGHT_KM * .6]
+        flights[:] = [f for f in flights if not (f[5] and f[5] == f[6]) and haversine_km(*f[1], *f[2]) >= MIN_FLIGHT_KM * 0.6]
         # airports set by hand on a trip win: the end nearer home gets "from", the other end "to"
         for f in flights:
             tid = tid_of_day.get(f[0], -1)
@@ -525,7 +530,8 @@ class Atlas:
             t = trip_rows[tid]
             fa = airports.by_iata(t["ap_from"] or "")
             ta = airports.by_iata(t["ap_to"] or "") or next(  # the airport stop you set ("✈ HER, then 🚗")
-                (airports.by_iata(x["ap"]) for x in _legs(t["legs"]) if x.get("ap") and not x.get("gps")), None)
+                (airports.by_iata(x["ap"]) for x in _legs(t["legs"]) if x.get("ap") and not x.get("gps")), None
+            )
             if not (fa or ta):
                 continue
             near_a = haversine_km(home[0], home[1], *f[1]) <= haversine_km(home[0], home[1], *f[2])
@@ -569,8 +575,7 @@ class Atlas:
         # home airport: the setting, else the airport most GPS flights near home start or end at, else the nearest large one
         h_ap = airports.by_iata(getattr(s, "home_airport", ""))
         if not h_ap:
-            near = Counter(c for f in flights for c, pt in ((f[5], f[1]), (f[6], f[2]))
-                           if c and haversine_km(home[0], home[1], *pt) <= 150)
+            near = Counter(c for f in flights for c, pt in ((f[5], f[1]), (f[6], f[2])) if c and haversine_km(home[0], home[1], *pt) <= 150)
             h_ap = airports.by_iata(near.most_common(1)[0][0]) if near else airports.snap(home[0], home[1], 150, 0)
         for i, t in enumerate(trip_rows):
             k = {m: round(v) for m, v in trip_km.get(i, {}).items() if v >= 1}
@@ -589,8 +594,7 @@ class Atlas:
             fixed = t["source"] == "manual" or t["locked"]
             hit = None
             if lat is None or lon is None or (not k and not fixed):
-                hit = _geocode(t["destination"] or "", t["country"] or "", (round(home[0], 2), round(home[1], 2)),
-                               t["max_km"])
+                hit = _geocode(t["destination"] or "", t["country"] or "", (round(home[0], 2), round(home[1], 2)), t["max_km"])
             if lat is None or lon is None:  # trips without coordinates: find the place by its name (offline)
                 if hit and hit[3] == "place":
                     lat, lon, approx, rad = hit[0], hit[1], 1, rad or hit[2]
@@ -633,9 +637,11 @@ class Atlas:
             else:
                 fl = [[f[1], f[2], f[5], f[6]] for f in flights if t["start_date"] <= f[0] <= t["end_date"]]
                 if not fl and i in fly_only and not nopos and dist >= MIN_FLIGHT_KM:  # flown, but not recorded
-                    d_ap = airports.by_iata(t["ap_to"] or "") or next(
-                        (airports.by_iata(x["ap"]) for x in legs if x.get("ap") and not x.get("gps")), None) \
+                    d_ap = (
+                        airports.by_iata(t["ap_to"] or "")
+                        or next((airports.by_iata(x["ap"]) for x in legs if x.get("ap") and not x.get("gps")), None)
                         or airports.snap(lat, lon, 60, 0)
+                    )
                     o_ap = airports.by_iata(t["ap_from"] or "") or h_ap
                     if d_ap and o_ap and d_ap[0] != o_ap[0]:
                         ha, da = [o_ap[2], o_ap[3]], [d_ap[2], d_ap[3]]
@@ -644,18 +650,40 @@ class Atlas:
                         fl = [[ha, da, o_ap[0], d_ap[0]], [da, ha, d_ap[0], o_ap[0]]]
                         k = {**k, "fly": k.get("fly", 0) + round(haversine_km(*ha, *da) * 2)}
             name = t["destination"] or "Reise"
-            out_trips.append({
-                "id": i, "dbid": t["id"], "a": t["start_date"], "b": t["end_date"], "y": int(t["start_date"][:4]),
-                "n": t["nights"], "w": t["who"] or "offen", "name": name, "c": t["country"], "m": modes, "g": None,
-                "km": sum(k.values()), "dw": wd(t["start_date"]), "dwb": wd(t["end_date"]), "fl": fl, "k": k,
-                "p": [round(lat, 4), round(lon, 4)], "conf": t["confidence"], "approx": approx, "nopos": nopos,
-                "r": t["radius_km"], "fixed": 1 if fixed else 0,
-                **({"dp": t["date_prec"]} if t.get("date_prec") in ("month", "year") else {}),
-                **({"gr": gr} if gr else {}),
-                **({"lg": lg} if lg else {}),
-                **({"st": [[x["lat"], x["lon"], x["name"]] + ([x["ap"]] if x.get("ap") else []) for x in legs]}
-                   if len(legs) > 1 or any(x.get("ap") for x in legs) else {}),
-            })
+            out_trips.append(
+                {
+                    "id": i,
+                    "dbid": t["id"],
+                    "a": t["start_date"],
+                    "b": t["end_date"],
+                    "y": int(t["start_date"][:4]),
+                    "n": t["nights"],
+                    "w": t["who"] or "offen",
+                    "name": name,
+                    "c": t["country"],
+                    "m": modes,
+                    "g": None,
+                    "km": sum(k.values()),
+                    "dw": wd(t["start_date"]),
+                    "dwb": wd(t["end_date"]),
+                    "fl": fl,
+                    "k": k,
+                    "p": [round(lat, 4), round(lon, 4)],
+                    "conf": t["confidence"],
+                    "approx": approx,
+                    "nopos": nopos,
+                    "r": t["radius_km"],
+                    "fixed": 1 if fixed else 0,
+                    **({"dp": t["date_prec"]} if t.get("date_prec") in ("month", "year") else {}),
+                    **({"gr": gr} if gr else {}),
+                    **({"lg": lg} if lg else {}),
+                    **(
+                        {"st": [[x["lat"], x["lon"], x["name"]] + ([x["ap"]] if x.get("ap") else []) for x in legs]}
+                        if len(legs) > 1 or any(x.get("ap") for x in legs)
+                        else {}
+                    ),
+                }
+            )
 
         groups = _groups(out_trips, home)
         place_list = self._places(pts, trip_rows, tid_of_day, home, tz, p_idx)
@@ -665,13 +693,24 @@ class Atlas:
         years = sorted({t["y"] for t in out_trips} | {int(d[0][:4]) for d in days[:1]} | {int(d[0][:4]) for d in days[-1:]})
         core = {
             "home": [round(home[0], 4), round(home[1], 4)],
-            "who": who, "persons": s.labels, "groups_who": s.who_options, "groups_cfg": s.groups,
-            "colors": s.colors(), "trackP": track_p, "dayP": day_p, "airports": used_ap, "gaps": gaps,
-            "trips": out_trips, "days": days,
+            "who": who,
+            "persons": s.labels,
+            "groups_who": s.who_options,
+            "groups_cfg": s.groups,
+            "colors": s.colors(),
+            "trackP": track_p,
+            "dayP": day_p,
+            "airports": used_ap,
+            "gaps": gaps,
+            "trips": out_trips,
+            "days": days,
             "alltagYear": {y: {m: round(v) for m, v in ms.items()} for y, ms in alltag_year.items()},
-            "flights": flights, "groups": groups, "places": place_list,
+            "flights": flights,
+            "groups": groups,
+            "places": place_list,
             "cells": [[a, b, w, m, y, round(v, 2)] for (a, b, w, m, y), v in cells.items()],
-            "est": est, "years": years,
+            "est": est,
+            "years": years,
             "routed": sum(1 for x in segs.values() if x["mode"] in ("road", "rail")),
             "trackT": track_t,
             "region": places.home_region(*home),
@@ -705,7 +744,7 @@ class Atlas:
                     j += 1
                 dur = plist[j]["ts"] - a["ts"]
                 if dur >= STAY_MIN_S:
-                    run = plist[i:j + 1]
+                    run = plist[i : j + 1]
                     lat = sum(x["lat"] for x in run) / len(run)
                     lon = sum(x["lon"] for x in run) / len(run)
                     stays.append((lat, lon, a["ts"], plist[j]["ts"], a["person"]))
@@ -736,8 +775,9 @@ class Atlas:
                 name = "Zuhause"
             else:
                 name, _ = places.describe(lat, lon)
-            out.append([round(lat, 5), round(lon, 5), round(hours, 1), len(v), len(dset), min(dset), max(dset),
-                        "Home" if near_home else "Unknown", tid, name, pmask, key])
+            out.append(
+                [round(lat, 5), round(lon, 5), round(hours, 1), len(v), len(dset), min(dset), max(dset), "Home" if near_home else "Unknown", tid, name, pmask, key]
+            )
         # the place with most weekday hours (not home, not on trips) is "Arbeit"
         if s.work_lat is not None:  # set in the settings
             for p in out:
@@ -796,8 +836,9 @@ class Atlas:
         return best
 
     def on_land(self, la: float, lo: float) -> bool:
-        return any(bb[0] <= lo <= bb[2] and bb[1] <= la <= bb[3] and _pip(lo, la, poly)
-                   for _rid, poly, bb in self._regions().get((math.floor(lo), math.floor(la)), ()))
+        return any(
+            bb[0] <= lo <= bb[2] and bb[1] <= la <= bb[3] and _pip(lo, la, poly) for _rid, poly, bb in self._regions().get((math.floor(lo), math.floor(la)), ())
+        )
 
     def _leg_ways(self, home, h_ap, t, legs, used_ap):
         """Ways of a trip with several stops and no GPS, e.g. home ✈ Tenerife ⛴ La Gomera.
@@ -808,8 +849,7 @@ class Atlas:
         """
         fl, gr, lg, km = [], [], [], defaultdict(float)
         prev, prev_home, prev_ap = (home[0], home[1]), True, None
-        fly_idx = [n for n, x in enumerate(legs) if "fly" in modes_of_transport(x["transport"])
-                   and "Wasserflugzeug" not in (x["transport"] or "")]
+        fly_idx = [n for n, x in enumerate(legs) if "fly" in modes_of_transport(x["transport"]) and "Wasserflugzeug" not in (x["transport"] or "")]
         for n, leg in enumerate(legs):
             ms = modes_of_transport(leg["transport"]) or ["road"]
             here = (leg["lat"], leg["lon"])
@@ -821,11 +861,14 @@ class Atlas:
                 lg.append(["fly", [a[0], a[1], b[0], b[1]], [ca, ""], 1])
                 km["fly"] += d
             elif "fly" in ms:
-                a_ap = prev_ap or (airports.by_iata(t["ap_from"] or "") if n == fly_idx[0] else None) or \
-                    (h_ap if prev_home else airports.snap(prev[0], prev[1], 60, 0))
-                b_ap = airports.by_iata(leg.get("ap") or "") or \
-                    (airports.by_iata(t["ap_to"] or "") if n == fly_idx[-1] else None) or \
-                    airports.snap(here[0], here[1], 60, 0)
+                a_ap = (
+                    prev_ap or (airports.by_iata(t["ap_from"] or "") if n == fly_idx[0] else None) or (h_ap if prev_home else airports.snap(prev[0], prev[1], 60, 0))
+                )
+                b_ap = (
+                    airports.by_iata(leg.get("ap") or "")
+                    or (airports.by_iata(t["ap_to"] or "") if n == fly_idx[-1] else None)
+                    or airports.snap(here[0], here[1], 60, 0)
+                )
                 a = [a_ap[2], a_ap[3]] if a_ap else list(prev)
                 b = [b_ap[2], b_ap[3]] if b_ap else list(here)
                 ca, cb = (a_ap[0] if a_ap else ""), (b_ap[0] if b_ap else "")
@@ -863,8 +906,7 @@ class Atlas:
                     gr += more
                     back += more
             else:
-                back = [[r[0], r[1], "ferry" if r[0] else kind]
-                        for r in self.est_route(prev, (home[0], home[1]), kind)]
+                back = [[r[0], r[1], "ferry" if r[0] else kind] for r in self.est_route(prev, (home[0], home[1]), kind)]
                 gr += back
             lg.append(["back", back])
             km["road"] += haversine_km(*prev, home[0], home[1]) / 2
@@ -923,7 +965,7 @@ class Atlas:
         lo0, lo1 = min(a[1], b[1]) - pad * 1.4, max(a[1], b[1]) + pad * 1.4
         ni, nj = int((la1 - la0) / g) + 1, int((lo1 - lo0) / g) + 1
         cell = lambda la, lo: (int((la - la0) / g), int((lo - lo0) / g))  # noqa: E731
-        ctr = lambda i, j: (la0 + (i + .5) * g, lo0 + (j + .5) * g)  # noqa: E731
+        ctr = lambda i, j: (la0 + (i + 0.5) * g, lo0 + (j + 0.5) * g)  # noqa: E731
         start, goal = cell(*a), cell(*b)
         coslat = math.cos(math.radians((a[0] + b[0]) / 2))
         land = {}
@@ -985,17 +1027,18 @@ class Atlas:
                 k = e
             else:
                 k += 1
+
         # pull the string tight: skip grid corners while the straight way stays on land (no stair steps)
         def clear(p, q, land_wanted):
             n = max(2, int(haversine_km(*p, *q) / (g * 40)))
-            return all(self._land_cell(p[0] + (q[0] - p[0]) * t / n, p[1] + (q[1] - p[1]) * t / n) == land_wanted
-                       for t in range(1, n))
+            return all(self._land_cell(p[0] + (q[0] - p[0]) * t / n, p[1] + (q[1] - p[1]) * t / n) == land_wanted for t in range(1, n))
+
         sp, sf, k = [pts[0]], [flags[0]], 0
         while k < len(pts) - 1:
             j = k + 1
             if flags[k] or by_ship:
                 for m in range(min(len(pts) - 1, k + 40), k + 1, -1):
-                    if all(f == flags[k] for f in flags[k:m + 1]) and clear(pts[k], pts[m], flags[k]):
+                    if all(f == flags[k] for f in flags[k : m + 1]) and clear(pts[k], pts[m], flags[k]):
                         j = m
                         break
             sp.append(pts[j])
@@ -1009,7 +1052,7 @@ class Atlas:
             np_, nf = [pts[0]], [flags[0]]
             for q in range(len(pts) - 1):
                 p0, p1 = pts[q], pts[q + 1]
-                np_ += [[p0[0] * .75 + p1[0] * .25, p0[1] * .75 + p1[1] * .25], [p0[0] * .25 + p1[0] * .75, p0[1] * .25 + p1[1] * .75]]
+                np_ += [[p0[0] * 0.75 + p1[0] * 0.25, p0[1] * 0.75 + p1[1] * 0.25], [p0[0] * 0.25 + p1[0] * 0.75, p0[1] * 0.25 + p1[1] * 0.75]]
                 nf += [flags[q], flags[q + 1]]
             np_.append(pts[-1])
             nf.append(flags[-1])
@@ -1134,8 +1177,7 @@ def _groups(trips, home) -> list:
         if g["names"][name] < 10:  # automatic names are often suburbs: use the known city instead
             name = places.major(g["lat"], g["lon"]) or name
         anchor = "end" if g["lon"] < home[1] - 2 else "start"
-        out.append([g["key"], name, round(g["lat"], 3), round(g["lon"], 3), anchor,
-                    min(18, 13 + g["n"]), 1 if g["n"] >= 2 or g["km"] > 600 else 0, round(g["km"])])
+        out.append([g["key"], name, round(g["lat"], 3), round(g["lon"], 3), anchor, min(18, 13 + g["n"]), 1 if g["n"] >= 2 or g["km"] > 600 else 0, round(g["km"])])
     return out
 
 

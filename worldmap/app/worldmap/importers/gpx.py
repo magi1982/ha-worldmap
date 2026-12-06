@@ -3,6 +3,7 @@
 DTDs, entities and external references are refused twice: by a check of the text and by defusedxml
 (XXE / billion laughs).
 """
+
 from __future__ import annotations
 
 import re

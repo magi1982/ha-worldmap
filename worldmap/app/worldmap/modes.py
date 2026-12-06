@@ -1,4 +1,5 @@
 """Transport mode of a movement – from Google activity names, typed words or speed."""
+
 from __future__ import annotations
 
 from .geo import haversine_km
@@ -12,11 +13,9 @@ MAX_KMH = {"rail": 320.0, "road": 200.0, "ferry": 80.0}
 ACTIVITY = (
     ("fly", ("FLYING", "flying", "Flug", "flight", "Wasserflugzeug", "seaplane")),
     ("ferry", ("FERRY", "ferry", "Schiff", "Fähre", "boat", "SAILING")),
-    ("rail", ("TRAIN", "SUBWAY", "TRAM", "BUS", "in train", "in subway", "in tram", "in bus", "Zug", "rail", "U-Bahn", "Tram",
-              "METRO", "in metro")),
+    ("rail", ("TRAIN", "SUBWAY", "TRAM", "BUS", "in train", "in subway", "in tram", "in bus", "Zug", "rail", "U-Bahn", "Tram", "METRO", "in metro")),
     ("foot", ("WALKING", "RUNNING", "ON_FOOT", "CYCLING", "BICYCLE", "walking", "running", "cycling", "zu Fuss", "Velo")),
-    ("road", ("VEHICLE", "DRIVING", "MOTORCYCLING", "passenger vehicle", "Auto", "Wohnmobil", "car", "driving", "Bus",
-              "Car", "Motorrad")),
+    ("road", ("VEHICLE", "DRIVING", "MOTORCYCLING", "passenger vehicle", "Auto", "Wohnmobil", "car", "driving", "Bus", "Car", "Motorrad")),
 )
 
 
@@ -84,9 +83,9 @@ def estimate_km(dist_km: float, modes: list[str], nights: int) -> dict:
     return {m: round(v) for m, v in out.items() if v >= 1}
 
 
-SPIKE_KM = 300.0        # a jump at least this far …
-SPIKE_BACK = 0.15       # … that comes back to (almost) where it started …
-SPIKE_RUN = 2           # … made of at most this many points …
+SPIKE_KM = 300.0  # a jump at least this far …
+SPIKE_BACK = 0.15  # … that comes back to (almost) where it started …
+SPIKE_RUN = 2  # … made of at most this many points …
 SPIKE_SPAN_S = 4 * 86400  # … within a few days
 
 
@@ -110,7 +109,7 @@ def drop_spikes(points: list[dict], keep=None) -> list[dict]:
                 if i + run >= n:
                     break
                 c = points[i + run]
-                seq = points[i:i + run]
+                seq = points[i : i + run]
                 if c["person"] != p["person"] or any(x["person"] != p["person"] for x in seq):
                     break
                 if c["ts"] - a["ts"] > SPIKE_SPAN_S:

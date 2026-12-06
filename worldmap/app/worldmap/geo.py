@@ -1,4 +1,5 @@
 """Small, dependency-free geo helpers."""
+
 from __future__ import annotations
 
 import math

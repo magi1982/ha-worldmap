@@ -5,6 +5,7 @@ A *day away* is a local calendar day on which a person was at least
 night away) form a trip. Trips of different people that overlap are merged
 so that the who-question can see who travelled together.
 """
+
 from __future__ import annotations
 
 from collections import defaultdict
@@ -55,8 +56,7 @@ def routine_cells(points: list[dict], tz: str, min_days: int) -> set:
     return {c for c, d in days.items() if len(d) >= min_days}
 
 
-def days_away(points: list[dict], home: tuple[float, float], min_km: float, tz: str,
-              routine: set | None = None) -> list[DayAway]:
+def days_away(points: list[dict], home: tuple[float, float], min_km: float, tz: str, routine: set | None = None) -> list[DayAway]:
     """Days on which someone was far from home. Points in ``routine`` cells (e.g. work) do not count."""
     routine = routine or set()
     by = defaultdict(list)
@@ -77,8 +77,7 @@ def days_away(points: list[dict], home: tuple[float, float], min_km: float, tz: 
                 hints.add(p["hint"])
         if best >= min_km:
             last = pts[-1]
-            overnight = (haversine_km(home[0], home[1], last["lat"], last["lon"]) >= min_km
-                         and routine_cell(last["lat"], last["lon"]) not in routine)
+            overnight = haversine_km(home[0], home[1], last["lat"], last["lon"]) >= min_km and routine_cell(last["lat"], last["lon"]) not in routine
             out.append(DayAway(day, person, best, far["lat"], far["lon"], overnight, hints))
     return sorted(out, key=lambda d: (d.day, d.person))
 
@@ -109,8 +108,7 @@ def group_trips(days: list[DayAway], gap_days: int = 1) -> list[TripCandidate]:
         start, end = ds[0].day, ds[-1].day
         far = max(ds, key=lambda d: d.max_km)
         hints = set().union(*(d.hints for d in ds))
-        cand = TripCandidate(start, end, {person}, far.max_km, far.far_lat, far.far_lon, 0,
-                             hints, {person: [d.day for d in ds]})
+        cand = TripCandidate(start, end, {person}, far.max_km, far.far_lat, far.far_lon, 0, hints, {person: [d.day for d in ds]})
         for m in merged:
             if not (cand.end < m.start or cand.start > m.end):
                 m.start, m.end = min(m.start, cand.start), max(m.end, cand.end)

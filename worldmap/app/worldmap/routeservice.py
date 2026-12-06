@@ -4,6 +4,7 @@ Used only for estimated car / camper / bus legs (trips entered by hand or from s
 and kept in the map cache. Only two rounded coordinates are sent (about 2 km, so never the exact home), never
 names, dates or people. The Google key travels in a request header and is never logged.
 """
+
 from __future__ import annotations
 
 import json
@@ -24,8 +25,8 @@ SERVICES = ("offline", "osm", "google")
 API_HOSTS = ("routing.openstreetmap.de", "routes.googleapis.com")
 OSRM_URL = "https://routing.openstreetmap.de/routed-car/route/v1/driving/"
 GOOGLE_URL = "https://routes.googleapis.com/directions/v2:computeRoutes"
-ROUND = 0.02          # degrees (~2 km): what leaves the add-on
-MAX_DETOUR = 3.0      # an answer longer than straight × this + MAX_EXTRA_KM is not believed
+ROUND = 0.02  # degrees (~2 km): what leaves the add-on
+MAX_DETOUR = 3.0  # an answer longer than straight × this + MAX_EXTRA_KM is not believed
 MAX_EXTRA_KM = 60.0
 MAX_POINTS = 5000
 
@@ -113,8 +114,7 @@ def _clean(path, p, q):
 
 def osrm(p, q):
     a, b = coarse(p), coarse(q)
-    url = (OSRM_URL + f"{a[1]:.4f},{a[0]:.4f};{b[1]:.4f},{b[0]:.4f}"
-           + "?overview=simplified&geometries=geojson&alternatives=false&steps=false")
+    url = OSRM_URL + f"{a[1]:.4f},{a[0]:.4f};{b[1]:.4f},{b[0]:.4f}" + "?overview=simplified&geometries=geojson&alternatives=false&steps=false"
     got = _call(url, {}) or {}
     code = got.get("code")
     if code in ("NoRoute", "NoSegment", "InvalidQuery", "InvalidValue"):
@@ -130,12 +130,18 @@ def google(p, q, key: str):
     if not key:
         raise RouteError("google: no key")
     a, b = coarse(p), coarse(q)
-    body = {"origin": {"location": {"latLng": {"latitude": a[0], "longitude": a[1]}}},
-            "destination": {"location": {"latLng": {"latitude": b[0], "longitude": b[1]}}},
-            "travelMode": "DRIVE", "routingPreference": "TRAFFIC_UNAWARE"}  # TRAFFIC_UNAWARE = the Essentials price
-    got = _call(GOOGLE_URL, {"Content-Type": "application/json", "X-Goog-Api-Key": key,
-                             "X-Goog-FieldMask": "routes.polyline.encodedPolyline"},
-                json.dumps(body).encode()) or {}
+    body = {
+        "origin": {"location": {"latLng": {"latitude": a[0], "longitude": a[1]}}},
+        "destination": {"location": {"latLng": {"latitude": b[0], "longitude": b[1]}}},
+        "travelMode": "DRIVE",
+        "routingPreference": "TRAFFIC_UNAWARE",
+    }  # TRAFFIC_UNAWARE = the Essentials price
+    got = (
+        _call(
+            GOOGLE_URL, {"Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": "routes.polyline.encodedPolyline"}, json.dumps(body).encode()
+        )
+        or {}
+    )
     if got.get("error"):
         raise RouteError(f"google: {str((got['error'] or {}).get('status', 'error'))[:40]}")
     routes = got.get("routes") or []

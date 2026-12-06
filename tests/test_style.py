@@ -4,9 +4,14 @@ from worldmap import style as S  # noqa: N812
 
 
 def test_validate_clamps_and_drops():
-    s = S.validate({"modes": {"road": {"color": "#abcdef", "dash": "dotted", "width": 99}, "fly": {"color": "red", "dash": "x"}},
-                    "areas": {"show": "yes", "opacity": -3, "size": "nan"}, "map": {"labels": "few", "theme": "dark"},
-                    "evil": "<script>"})
+    s = S.validate(
+        {
+            "modes": {"road": {"color": "#abcdef", "dash": "dotted", "width": 99}, "fly": {"color": "red", "dash": "x"}},
+            "areas": {"show": "yes", "opacity": -3, "size": "nan"},
+            "map": {"labels": "few", "theme": "dark"},
+            "evil": "<script>",
+        }
+    )
     assert s["modes"]["road"] == {"color": "#ABCDEF", "dash": "dotted", "width": 3.0}
     assert s["modes"]["fly"] == S.DEFAULT["modes"]["fly"]
     assert s["areas"]["show"] is True and s["areas"]["opacity"] == 0.1 and s["areas"]["size"] == 1.0
@@ -39,8 +44,14 @@ def test_corrupt_file_falls_back(tmp_path):
 
 
 def test_new_style_options():
-    s = S.validate({"map": {"palette": "pastel", "basemap": "paper"}, "modes": {"road": {"dash": "dashdot"}},
-                    "anim": {"on": False, "speed": 99, "size": "x"}, "timelapse": {"cinema": False, "glow": "no"}})
+    s = S.validate(
+        {
+            "map": {"palette": "pastel", "basemap": "paper"},
+            "modes": {"road": {"dash": "dashdot"}},
+            "anim": {"on": False, "speed": 99, "size": "x"},
+            "timelapse": {"cinema": False, "glow": "no"},
+        }
+    )
     assert s["map"]["palette"] == "pastel" and s["map"]["basemap"] == "paper" and s["modes"]["road"]["dash"] == "dashdot"
     assert s["map"]["gaps"] == "dotted" and S.validate({"map": {"gaps": "open"}})["map"]["gaps"] == "open"
     assert s["anim"]["on"] is False and s["anim"]["speed"] == 4.0 and s["anim"]["size"] == 1.0
@@ -49,11 +60,16 @@ def test_new_style_options():
 
 
 def test_every_map_setting_is_validated():
-    s = S.validate({"anim": {"vehicles": False, "min_km_car": 99999, "max_count": "7"},
-                    "places": {"size_max": -5, "names": "<script>", "color_by": "year"},
-                    "regions": {"border_color": "#a0b0c0", "borders": "visited"},
-                    "areas": {"shape": "circles", "outline_color": "red"}, "est": {"dash": "dotted"},
-                    "evil": {"x": 1}})
+    s = S.validate(
+        {
+            "anim": {"vehicles": False, "min_km_car": 99999, "max_count": "7"},
+            "places": {"size_max": -5, "names": "<script>", "color_by": "year"},
+            "regions": {"border_color": "#a0b0c0", "borders": "visited"},
+            "areas": {"shape": "circles", "outline_color": "red"},
+            "est": {"dash": "dotted"},
+            "evil": {"x": 1},
+        }
+    )
     assert s["anim"]["trains"] is False and s["anim"]["cars"] is False and s["anim"]["planes"] is True  # old switch
     assert s["anim"]["min_km_car"] == 2000 and s["anim"]["max_count"] == 7
     assert s["places"]["size_max"] == 4 and s["places"]["names"] == "big" and s["places"]["color_by"] == "year"
@@ -83,6 +99,7 @@ def test_presets_save_rename_default_load(tmp_path):
 
 def test_presets_reject_bad_input(tmp_path):
     import pytest
+
     st = S.StyleStore(str(tmp_path))
     for bad in (-1, 3, "1", True, None, 1.0):
         with pytest.raises(LookupError):

@@ -3,6 +3,7 @@
 Only the Ingress proxy (172.30.32.2) may connect; Home Assistant has already
 authenticated the user. Everything else is refused.
 """
+
 from __future__ import annotations
 
 import csv
@@ -57,7 +58,7 @@ SECURITY_HEADERS = {
     "Cross-Origin-Opener-Policy": "same-origin",
     "Cross-Origin-Resource-Policy": "same-origin",
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self';"
-                               " connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'",
+    " connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'",
     "Cache-Control": "no-store",
 }
 _STATIC_CACHE: dict = {}
@@ -87,11 +88,34 @@ def asset_version() -> str:
         except OSError:
             pass
     return h.hexdigest()[:10]
+
+
 FILENAME_RE = re.compile(r"[^\w.\-]+")
 MAX_JSON = 256 * 1024
-CONNECTOR_KEYS = ("persons", "groups", "owntracks", "notify_service", "notify_mode", "who_options", "school_holidays",
-                  "routing", "route_service", "min_trip_km", "min_day_trip_km", "ask_below", "hint_keywords", "routine_days", "home_lat", "home_lon",
-                  "home_radius_m", "work_lat", "work_lon", "work_radius_m", "show_work", "home_airport")
+CONNECTOR_KEYS = (
+    "persons",
+    "groups",
+    "owntracks",
+    "notify_service",
+    "notify_mode",
+    "who_options",
+    "school_holidays",
+    "routing",
+    "route_service",
+    "min_trip_km",
+    "min_day_trip_km",
+    "ask_below",
+    "hint_keywords",
+    "routine_days",
+    "home_lat",
+    "home_lon",
+    "home_radius_m",
+    "work_lat",
+    "work_lon",
+    "work_radius_m",
+    "show_work",
+    "home_airport",
+)
 TEXT_LIMITS = {"destination": 120, "country": 60, "who": 60, "transport": 80, "reason": 300, "note": 1000, "source": 80}
 
 
@@ -142,9 +166,13 @@ def validate_legs(raw) -> str:
         if not parts or len(parts) > 4 or any(x not in LEG_TRANSPORT for x in parts):
             raise ValueError(f"unknown transport: {tr[:30]}")
         tr = " · ".join(dict.fromkeys(parts))
-        stop = {"name": name, "country": str(leg.get("country") or "").strip()[:60],
-                "lat": None if la is None else round(la, 5), "lon": None if lo is None else round(lo, 5),
-                "transport": tr}
+        stop = {
+            "name": name,
+            "country": str(leg.get("country") or "").strip()[:60],
+            "lat": None if la is None else round(la, 5),
+            "lon": None if lo is None else round(lo, 5),
+            "transport": tr,
+        }
         if ap:
             stop["ap"] = ap[0]
         out.append(stop)
@@ -292,11 +320,11 @@ def validate_connectors(data: dict) -> dict:
                     raise ValueError(f"invalid group {name!r}")
                 if not all(isinstance(m, str) and LABEL_RE.match(m) for m in members):
                     raise ValueError("invalid group member")
-                row = {"name": name, "members": ", ".join(members), "extra": max(0, min(20, int(g.get("extra") or 0))),
-                       "color": color}
+                row = {"name": name, "members": ", ".join(members), "extra": max(0, min(20, int(g.get("extra") or 0))), "color": color}
                 groups.append({k2: v2 for k2, v2 in row.items() if v2 or k2 == "name"})
             if len({g["name"] for g in groups}) != len(groups) or {g["name"] for g in groups} & {
-                    str(p.get("label", "")).strip() for p in (data.get("persons") or [])}:
+                str(p.get("label", "")).strip() for p in (data.get("persons") or [])
+            }:
                 raise ValueError("names of people and groups must be unique")
             out[k] = groups[:20]
             out["who_options"] = [g["name"] for g in groups]
@@ -390,6 +418,7 @@ class App:
             except Exception as exc:  # noqa: BLE001 - reported to the UI, never crashes the server
                 log.exception("%s failed", name)
                 self.sync_state[name] = f"error: {type(exc).__name__}"
+
         threading.Thread(target=job, daemon=True, name=f"sync-{name}").start()
         return True
 
@@ -420,24 +449,45 @@ def make_handler(app: App):
         return {
             "persons": [{**p, "last_point": last.get(p["label"])} for p in eng.s.persons],
             "trackers": list_trackers(eng.ha),
-            "owntracks": [{"user": o["user"], "label": o["label"], "password_set": bool(o["password"]),
-                           "last_point": eng.db.scalar("SELECT MAX(ts) FROM points WHERE source = 'owntracks' AND person = ?",
-                                                       (o["label"],))} for o in eng.s.owntracks],
+            "owntracks": [
+                {
+                    "user": o["user"],
+                    "label": o["label"],
+                    "password_set": bool(o["password"]),
+                    "last_point": eng.db.scalar("SELECT MAX(ts) FROM points WHERE source = 'owntracks' AND person = ?", (o["label"],)),
+                }
+                for o in eng.s.owntracks
+            ],
             "tiles": len(list(Path(eng.tile_dir).glob("*.json.gz"))) if Path(eng.tile_dir).is_dir() else 0,
             "segments": {r["mode"]: r["n"] for r in eng.db.query("SELECT mode, COUNT(*) AS n FROM segments GROUP BY mode")},
-            "notify_service": eng.s.notify_service, "notify_mode": eng.s.notify_mode,
-            "who_options": eng.s.who_options, "groups": eng.s.groups, "school_holidays": eng.s.school_holidays,
-            "route_service": eng.s.route_service, "google_key": bool(eng.s.google_maps_api_key),
+            "notify_service": eng.s.notify_service,
+            "notify_mode": eng.s.notify_mode,
+            "who_options": eng.s.who_options,
+            "groups": eng.s.groups,
+            "school_holidays": eng.s.school_holidays,
+            "route_service": eng.s.route_service,
+            "google_key": bool(eng.s.google_maps_api_key),
             "est_routes": est_routes(),
-            "routing": eng.s.routing, "min_trip_km": eng.s.min_trip_km, "min_day_trip_km": eng.s.min_day_trip_km, "ask_below": eng.s.ask_below,
+            "routing": eng.s.routing,
+            "min_trip_km": eng.s.min_trip_km,
+            "min_day_trip_km": eng.s.min_day_trip_km,
+            "ask_below": eng.s.ask_below,
             "routine_days": eng.s.routine_days,
-            "home": {"zone": eng.s.home_zone, "lat": eng.s.home_lat, "lon": eng.s.home_lon, "radius_m": eng.s.home_radius_m,
-                     "resolved": eng.resolve_home(), "radius_used_m": round(eng.home_radius_km() * 1000),
-                     "airport": eng.s.home_airport},
+            "home": {
+                "zone": eng.s.home_zone,
+                "lat": eng.s.home_lat,
+                "lon": eng.s.home_lon,
+                "radius_m": eng.s.home_radius_m,
+                "resolved": eng.resolve_home(),
+                "radius_used_m": round(eng.home_radius_km() * 1000),
+                "airport": eng.s.home_airport,
+            },
             "work": {"lat": eng.s.work_lat, "lon": eng.s.work_lon, "radius_m": eng.s.work_radius_m, "show": eng.s.show_work},
             "hint_keywords": [f"{k}={v}" for k, v in eng.s.hint_keywords.items()],
-            "points_by_source": by_src, "imports": imports,
-            "editable": app.supervisor.available, "sync": app.sync_state,
+            "points_by_source": by_src,
+            "imports": imports,
+            "editable": app.supervisor.available,
+            "sync": app.sync_state,
         }
 
     class Handler(BaseHTTPRequestHandler):
@@ -464,8 +514,7 @@ def make_handler(app: App):
                 return False
             if self._can_change():
                 return True
-            self._send(HTTPStatus.FORBIDDEN, {"error": "Nur Home-Assistant-Admins dürfen hier etwas ändern (Einstellung «Wer darf ändern»).",
-                                              "code": "admins_only"})
+            self._send(HTTPStatus.FORBIDDEN, {"error": "Nur Home-Assistant-Admins dürfen hier etwas ändern (Einstellung «Wer darf ändern»).", "code": "admins_only"})
             return False
 
         def _send(self, status, body, ctype="application/json", extra=None):
@@ -486,7 +535,7 @@ def make_handler(app: App):
 
         def _earth_tile(self, z: int, x: int, y: int):
             """A picture tile of the Earth map. Only numbers reach the file system, never a path from the browser."""
-            if not (0 <= z <= EARTH_MAXZ and 0 <= x < 2 ** z and 0 <= y < 2 ** z):
+            if not (0 <= z <= EARTH_MAXZ and 0 <= x < 2**z and 0 <= y < 2**z):
                 return self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
             f = EARTH_DIR / str(z) / str(x) / f"{y}.webp"
             try:
@@ -519,8 +568,7 @@ def make_handler(app: App):
                 if k != "Cache-Control":
                     self.send_header(k, v)
             # files asked for with ?v=<fingerprint> never change; pages are always fetched fresh, so an update shows at once
-            self.send_header("Cache-Control", "public, max-age=31536000, immutable" if versioned
-                             else "no-store" if name.endswith(".html") else "no-cache")
+            self.send_header("Cache-Control", "public, max-age=31536000, immutable" if versioned else "no-store" if name.endswith(".html") else "no-cache")
             if use_gz:
                 self.send_header("Content-Encoding", "gzip")
             self.send_header("Vary", "Accept-Encoding")
@@ -577,15 +625,21 @@ def make_handler(app: App):
             if path == "/api/questions":
                 return self._send(HTTPStatus.OK, eng.db.open_questions())
             if path == "/api/stats":
-                return self._send(HTTPStatus.OK, {**eng.stats(), "routes": eng.route_progress,
-                                                  "routing": eng.s.routing})
+                return self._send(HTTPStatus.OK, {**eng.stats(), "routes": eng.route_progress, "routing": eng.s.routing})
             if path == "/api/config":
-                return self._send(HTTPStatus.OK, {
-                    "persons": eng.s.labels, "who_options": eng.s.who_options, "colors": eng.s.colors(),
-                    "home": eng.home, "routing": eng.s.routing, "max_upload_mb": eng.s.max_upload_mb,
-                    "place_search": eng.s.place_search if eng.s.place_search != "google" or eng.s.google_maps_api_key else "offline",
-                    "can_change": self._can_change(),
-                })
+                return self._send(
+                    HTTPStatus.OK,
+                    {
+                        "persons": eng.s.labels,
+                        "who_options": eng.s.who_options,
+                        "colors": eng.s.colors(),
+                        "home": eng.home,
+                        "routing": eng.s.routing,
+                        "max_upload_mb": eng.s.max_upload_mb,
+                        "place_search": eng.s.place_search if eng.s.place_search != "google" or eng.s.google_maps_api_key else "offline",
+                        "can_change": self._can_change(),
+                    },
+                )
             m = re.fullmatch(r"/api/atlas/(core|tracks|labels|reg)", path)
             if m:
                 return self._gz_json(app.atlas.get(m.group(1)))
@@ -607,8 +661,7 @@ def make_handler(app: App):
                     used = json.loads(gzip.decompress(app.atlas.get("core"))).get("airports", {})
                 except (ValueError, OSError):
                     used = {}
-                return self._send(HTTPStatus.OK, sorted(({"code": c, "name": v[2]} for c, v in used.items()),
-                                                        key=lambda x: x["code"]))
+                return self._send(HTTPStatus.OK, sorted(({"code": c, "name": v[2]} for c, v in used.items()), key=lambda x: x["code"]))
             if path == "/api/places":
                 text = q.get("q", [""])[0][:2000]
                 if geosearch.is_gmaps(text):  # a Google Maps link pasted into the search
@@ -628,29 +681,35 @@ def make_handler(app: App):
             if path == "/api/export.worldmap.json.gz":
                 persons = eng.s.labels
                 pidx = {p: i for i, p in enumerate(persons)}
-                pkg = {"worldmap": 1, "persons": persons,
-                       "groups": [{"name": g["name"], "members": g["members"], "extra": g["extra"]} for g in eng.s.groups],
-                       "trips": [{k: t[k] for k in package.TRIP_KEYS if t.get(k) not in (None, "")} for t in eng.db.trips()],
-                       "points": [[r["ts"], round(r["lat"], 6), round(r["lon"], 6), pidx.get(r["person"], -1), r["source"], r["hint"]]
-                                  for r in eng.db.query("SELECT ts, lat, lon, person, source, hint FROM points ORDER BY ts")]}
+                pkg = {
+                    "worldmap": 1,
+                    "persons": persons,
+                    "groups": [{"name": g["name"], "members": g["members"], "extra": g["extra"]} for g in eng.s.groups],
+                    "trips": [{k: t[k] for k in package.TRIP_KEYS if t.get(k) not in (None, "")} for t in eng.db.trips()],
+                    "points": [
+                        [r["ts"], round(r["lat"], 6), round(r["lon"], 6), pidx.get(r["person"], -1), r["source"], r["hint"]]
+                        for r in eng.db.query("SELECT ts, lat, lon, person, source, hint FROM points ORDER BY ts")
+                    ],
+                }
                 body = gzip.compress(json.dumps(pkg, ensure_ascii=False, separators=(",", ":")).encode(), 6)
-                return self._send(HTTPStatus.OK, body, "application/gzip",
-                                  {"Content-Disposition": 'attachment; filename="worldmap-backup.worldmap.json.gz"'})
+                return self._send(HTTPStatus.OK, body, "application/gzip", {"Content-Disposition": 'attachment; filename="worldmap-backup.worldmap.json.gz"'})
             if path == "/api/export.csv":
                 buf = io.StringIO()
                 w = csv.writer(buf, delimiter=";")
-                cols = ["start_date", "end_date", "destination", "country", "who", "confidence", "nights",
-                        "max_km", "transport", "reason", "note", "source"]
+                cols = ["start_date", "end_date", "destination", "country", "who", "confidence", "nights", "max_km", "transport", "reason", "note", "source"]
                 w.writerow(cols + ["stations", "when"])
                 for t in eng.db.trips():
                     try:
                         legs = json.loads(t["legs"]) if t["legs"] else []
                     except ValueError:
                         legs = []
-                    w.writerow([csv_safe(t[c]) for c in cols] + [csv_safe(triplist.stations_text(legs)),
-                                csv_safe(vague.label(t["start_date"], t["end_date"], t["date_prec"]))])
-                return self._send(HTTPStatus.OK, ("﻿" + buf.getvalue()).encode(), "text/csv; charset=utf-8",
-                                  {"Content-Disposition": 'attachment; filename="worldmap-trips.csv"'})
+                    w.writerow(
+                        [csv_safe(t[c]) for c in cols]
+                        + [csv_safe(triplist.stations_text(legs)), csv_safe(vague.label(t["start_date"], t["end_date"], t["date_prec"]))]
+                    )
+                return self._send(
+                    HTTPStatus.OK, ("﻿" + buf.getvalue()).encode(), "text/csv; charset=utf-8", {"Content-Disposition": 'attachment; filename="worldmap-trips.csv"'}
+                )
             return self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
         do_HEAD = do_GET  # noqa: N815 - name required by BaseHTTPRequestHandler
@@ -698,8 +757,7 @@ def make_handler(app: App):
                     rows = body.get("rows")
                     if not isinstance(rows, list) or len(rows) > 5000:
                         raise ValueError("rows must be a list (max 5000)")
-                    _names, trips, skipped = triplist.parse_rows([[None if c is None else str(c)[:1000] for c in r][:30]
-                                                                 for r in rows if isinstance(r, list)])
+                    _names, trips, skipped = triplist.parse_rows([[None if c is None else str(c)[:1000] for c in r][:30] for r in rows if isinstance(r, list)])
                     if not trips:
                         raise ValueError("no row with a start date and a destination (first row = column names)")
                     res = upsert_trips(eng.db, trips)
@@ -710,8 +768,7 @@ def make_handler(app: App):
                     if not eng.ha.available:
                         return self._send(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Home Assistant not reachable"})
                     title, msg = "Worldmap", "Test: so sehen die Fragen zu deinen Reisen aus."
-                    ok = (eng.ha.notify(eng.s.notify_service, title, msg, url=eng.ingress_url) if eng.s.notify_service
-                          else (eng.ha.persistent(title, msg) or True))
+                    ok = eng.ha.notify(eng.s.notify_service, title, msg, url=eng.ingress_url) if eng.s.notify_service else (eng.ha.persistent(title, msg) or True)
                     return self._send(HTTPStatus.OK if ok else HTTPStatus.BAD_GATEWAY, {"ok": bool(ok)})
                 if path == "/api/connectors":
                     body = self._json()
@@ -735,12 +792,9 @@ def make_handler(app: App):
                 if m:
                     self._json()
                     what = m.group(1)
-                    fn = {"ha": eng.backfill_history, "routes": lambda: eng.routes_wanted.set() or "started",
-                          "roads": redo_roads,
-                          "rebuild": eng.rebuild}[what]
+                    fn = {"ha": eng.backfill_history, "routes": lambda: eng.routes_wanted.set() or "started", "roads": redo_roads, "rebuild": eng.rebuild}[what]
                     started = app.run_bg(what, fn)
-                    return self._send(HTTPStatus.ACCEPTED if started else HTTPStatus.CONFLICT,
-                                      {"started": started, "state": app.sync_state})
+                    return self._send(HTTPStatus.ACCEPTED if started else HTTPStatus.CONFLICT, {"started": started, "state": app.sync_state})
                 if path == "/api/rebuild":
                     self._json()  # require JSON content type (CSRF guard)
                     if not app.busy.acquire(blocking=False):
@@ -801,11 +855,19 @@ def make_handler(app: App):
         # ---------------------------------------------------- import
         def _import_trips(self, res, filename, dry):
             found = sum(1 for t in res.trips if t.get("lat") is not None)
-            summary = {"format": res.format, "kind": "trips", "trips": len(res.trips), "located": found,
-                       "vague": sum(1 for t in res.trips if t.get("date_prec") in ("month", "year")),
-                       "skipped": res.skipped, "columns": res.columns, "warnings": res.warnings,
-                       "first": min(t["start_date"] for t in res.trips), "last": max(t["end_date"] for t in res.trips),
-                       "sample": [t["destination"] for t in res.trips[:5]]}
+            summary = {
+                "format": res.format,
+                "kind": "trips",
+                "trips": len(res.trips),
+                "located": found,
+                "vague": sum(1 for t in res.trips if t.get("date_prec") in ("month", "year")),
+                "skipped": res.skipped,
+                "columns": res.columns,
+                "warnings": res.warnings,
+                "first": min(t["start_date"] for t in res.trips),
+                "last": max(t["end_date"] for t in res.trips),
+                "sample": [t["destination"] for t in res.trips[:5]],
+            }
             if dry:
                 return self._send(HTTPStatus.OK, summary)
             summary.update(upsert_trips(eng.db, res.trips))
@@ -828,11 +890,20 @@ def make_handler(app: App):
             known = set(eng.s.labels) | {g["name"] for g in eng.s.groups}
             needed = sorted({p[3] for p in res.points if p[3]} | {t.get("who") for t in res.trips if t.get("who")})
             missing = [n for n in needed if n not in known]
-            summary = {"format": "worldmap", "kind": "package", "points": len(res.points), "trips": len(res.trips),
-                       "skipped": res.skipped, "warnings": res.warnings, "persons": res.persons,
-                       "groups": [g["name"] for g in res.groups], "missing": missing,
-                       "first": min([p[0] for p in res.points] or [0]), "last": max([p[0] for p in res.points] or [0]),
-                       "sample": [t["destination"] for t in res.trips[:5]]}
+            summary = {
+                "format": "worldmap",
+                "kind": "package",
+                "points": len(res.points),
+                "trips": len(res.trips),
+                "skipped": res.skipped,
+                "warnings": res.warnings,
+                "persons": res.persons,
+                "groups": [g["name"] for g in res.groups],
+                "missing": missing,
+                "first": min([p[0] for p in res.points] or [0]),
+                "last": max([p[0] for p in res.points] or [0]),
+                "sample": [t["destination"] for t in res.trips[:5]],
+            }
             if missing:
                 summary["warnings"] = [*res.warnings, "noch nicht unter Personen & Gruppen angelegt: " + ", ".join(missing)]
             if dry:
@@ -842,8 +913,7 @@ def make_handler(app: App):
             if res.trips:
                 summary.update(upsert_trips(eng.db, res.trips))
             with eng.db.tx() as c:
-                c.execute("INSERT INTO imports (filename, format, points) VALUES (?, ?, ?)",
-                          (filename, "worldmap", summary["new_points"] + len(res.trips)))
+                c.execute("INSERT INTO imports (filename, format, points) VALUES (?, ?, ?)", (filename, "worldmap", summary["new_points"] + len(res.trips)))
             if app.busy.acquire(blocking=False):
                 try:
                     summary["rebuild"] = eng.rebuild()
@@ -870,16 +940,19 @@ def make_handler(app: App):
             if res.trips:
                 return self._import_trips(res, filename, dry)
             if not person:  # photos: the camera tells whose they are
-                cams = [(tok.strip().lower(), p["label"]) for p in eng.s.persons
-                        for tok in str(p.get("camera_models") or "").split(",") if tok.strip()]
+                cams = [(tok.strip().lower(), p["label"]) for p in eng.s.persons for tok in str(p.get("camera_models") or "").split(",") if tok.strip()]
                 if cams:
-                    res.points = [pt if pt[3] or not pt[6] else
-                                  (*pt[:3], next((lab for tok, lab in cams if tok in pt[6].lower()), ""), *pt[4:])
-                                  for pt in res.points]
+                    res.points = [
+                        pt if pt[3] or not pt[6] else (*pt[:3], next((lab for tok, lab in cams if tok in pt[6].lower()), ""), *pt[4:]) for pt in res.points
+                    ]
             summary = {
-                "format": res.format, "points": len(res.points), "skipped": res.skipped,
-                "columns": res.columns, "warnings": res.warnings,
-                "first": min(p[0] for p in res.points), "last": max(p[0] for p in res.points),
+                "format": res.format,
+                "points": len(res.points),
+                "skipped": res.skipped,
+                "columns": res.columns,
+                "warnings": res.warnings,
+                "first": min(p[0] for p in res.points),
+                "last": max(p[0] for p in res.points),
                 "sample": [p[:3] for p in res.points[:5]],
             }
             if dry:

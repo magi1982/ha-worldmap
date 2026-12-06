@@ -3,6 +3,7 @@
 Usage: python tools/build_exonyms.py ne_10m_populated_places.geojson
 Other-language names of world cities ("Wien" → Vienna, "Mailand" → Milan): [alias, name, lat, lon, cc, population].
 """
+
 import gzip
 import json
 import sys

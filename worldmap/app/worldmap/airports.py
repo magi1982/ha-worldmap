@@ -3,6 +3,7 @@
 GPS points around a flight are often a bit off: the last point before take-off may be on the motorway, the first
 after landing at the hotel. ``snap`` moves such an end to the airport nearby; large airports win over small ones.
 """
+
 from __future__ import annotations
 
 import json
@@ -17,8 +18,23 @@ from .geo import haversine_km
 log = logging.getLogger(__name__)
 DATA = Path(__file__).parent / "data" / "airports.json"
 # words that only say "airport" – the search looks for the town or name without them
-AIRPORT_WORDS = {"flughafen", "airport", "aeroport", "aeroporto", "aeropuerto", "flugplatz", "lufthavn", "flygplats",
-                 "luchthaven", "lotnisko", "havalimani", "intl", "international", "internationaler", "apt"}
+AIRPORT_WORDS = {
+    "flughafen",
+    "airport",
+    "aeroport",
+    "aeroporto",
+    "aeropuerto",
+    "flugplatz",
+    "lufthavn",
+    "flygplats",
+    "luchthaven",
+    "lotnisko",
+    "havalimani",
+    "intl",
+    "international",
+    "internationaler",
+    "apt",
+}
 LARGE_KM = 60.0
 MEDIUM_KM = 35.0
 
@@ -136,8 +152,7 @@ def search(query: str, limit: int = 8, near: tuple | None = None) -> list[dict]:
             if land and _fold(land["name"]) == q:
                 box = places.country_box(land["cc"])
                 if box:
-                    in_box = [r for rows in _index().values() for r in rows
-                              if box[0] <= r[3] <= box[2] and box[1] <= r[4] <= box[3]]
+                    in_box = [r for rows in _index().values() for r in rows if box[0] <= r[3] <= box[2] and box[1] <= r[4] <= box[3]]
                     for r in in_box:
                         found.setdefault(r[0], (2 if r[5] == 2 else 5, r))
             hit = next((h for h in hits if h.get("lat") is not None and h.get("kind") != "country"), None)
@@ -167,5 +182,4 @@ def search(query: str, limit: int = 8, near: tuple | None = None) -> list[dict]:
                 if r[0] not in found and d <= (near_km if r[5] == 2 else MEDIUM_KM):
                     found[r[0]] = (2 if r[5] == 2 else 5, r)
     ranked = sorted(found.values(), key=lambda x: (x[0], -x[1][5], x[1][1]))
-    return [{"code": r[0], "name": r[1], "city": r[2] or "", "lat": r[3], "lon": r[4], "size": r[5]}
-            for _, r in ranked[:limit]]
+    return [{"code": r[0], "name": r[1], "city": r[2] or "", "lat": r[3], "lon": r[4], "size": r[5]} for _, r in ranked[:limit]]

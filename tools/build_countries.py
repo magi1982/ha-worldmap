@@ -4,6 +4,7 @@ Usage: python tools/build_countries.py ne_50m_admin_0_countries.geojson
 Rows: [iso_a2, [names in German, English, local …], label lat, label lon, radius km] – lets you pick a whole
 country as destination ("Kenia", "Thailand") when you add a trip by hand.
 """
+
 import gzip
 import json
 import math

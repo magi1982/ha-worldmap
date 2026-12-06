@@ -1,4 +1,5 @@
 """Entry point: ``python -m worldmap``."""
+
 from __future__ import annotations
 
 import logging
@@ -91,8 +92,7 @@ def scheduler(engine: Engine, stop: threading.Event) -> None:
 def main() -> None:
     data_dir = os.environ.get("WORLDMAP_DATA", "/data")
     settings = load(os.path.join(data_dir, "options.json"))
-    logging.basicConfig(level=getattr(logging, settings.log_level.upper(), logging.INFO),
-                        format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.basicConfig(level=getattr(logging, settings.log_level.upper(), logging.INFO), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     db = Database(os.path.join(data_dir, "worldmap.db"))
     engine = Engine(db, settings)
     engine.atlas = Atlas(engine, data_dir)

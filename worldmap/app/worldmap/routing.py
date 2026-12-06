@@ -1,4 +1,5 @@
 """Fill gaps between GPS points with paths on the rail/road network or flight arcs."""
+
 from __future__ import annotations
 
 import logging
@@ -10,8 +11,8 @@ from .modes import FLIGHT_KMH, mode_of_pair
 
 log = logging.getLogger(__name__)
 
-MIN_GAP_KM = 3.0      # gaps shorter than this may be drawn straight
-MIN_MATCH_KM = 0.4    # map matching on the tile network starts at this length
+MIN_GAP_KM = 3.0  # gaps shorter than this may be drawn straight
+MIN_MATCH_KM = 0.4  # map matching on the tile network starts at this length
 MAX_GAP_H = 12.0
 
 
@@ -31,8 +32,7 @@ def classify_gap(a: dict, b: dict) -> str | None:
 
 def great_circle(a: tuple, b: tuple, n: int = 32) -> list[list[float]]:
     la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
-    d = 2 * math.asin(math.sqrt(math.sin((la2 - la1) / 2) ** 2
-                                + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2))
+    d = 2 * math.asin(math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2))
     if d == 0:
         return [list(a), list(b)]
     out = []

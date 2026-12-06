@@ -5,6 +5,7 @@
 * On-device Timeline export, Android         -> {"semanticSegments": [...], "rawSignals": [...]}
 * On-device Timeline export, iOS             -> [{"startTime", "visit"|"activity"|"timelinePath"}]
 """
+
 from __future__ import annotations
 
 import re
@@ -74,7 +75,7 @@ def _activity_index(segs, tz):
     out = []
     for seg in segs:
         if isinstance(seg, dict) and seg.get("activity"):
-            kind = ((seg["activity"].get("topCandidate") or {}).get("type"))
+            kind = (seg["activity"].get("topCandidate") or {}).get("type")
             t0, t1 = parse_ts(seg.get("startTime"), tz), parse_ts(seg.get("endTime"), tz)
             if kind and t0 is not None and t1 is not None:
                 out.append((t0, t1, kind))
