@@ -5,7 +5,7 @@
 <h1 align="center">Worldmap</h1>
 
 <p align="center">
-  <a href="https://github.com/magi1982/ha-worldmap/releases"><img src="https://img.shields.io/badge/version-0.17.0-1E63E9" alt="Version"></a>
+  <a href="https://github.com/magi1982/ha-worldmap/releases"><img src="https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-worldmap%2Fmain%2Fworldmap%2Fconfig.yaml&amp;query=%24.version&amp;label=version&amp;color=1E63E9" alt="Version"></a>
   <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-app-18A0D8" alt="Home Assistant app"></a>
   <a href="https://github.com/magi1982/ha-worldmap/actions/workflows/ci.yml"><img src="https://github.com/magi1982/ha-worldmap/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/magi1982/ha-worldmap/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E" alt="License: MIT"></a>
