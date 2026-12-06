@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKIP_SUFFIX = {".png", ".gz", ".jpg", ".ico", ".webp"}  # pictures: compressed pixels, random bytes can look like e-mail addresses
 PUBLIC_DATASETS = {"worldmap/app/worldmap/static/base.json", "worldmap/app/worldmap/static/regions.json"}  # Natural Earth / BFS, no personal data
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+EMAIL = re.compile(r"[\w.+-]+@(?!\d+\.\d+\.\d+\b)[\w-]+\.[\w.]+")  # not a version pin like action@2026.09.0
 ALLOWED_EMAIL = re.compile(r"(noreply|example)\.(com|org)|users\.noreply\.github\.com|anthropic\.com")
 MAX_BYTES = 5_000_000
 

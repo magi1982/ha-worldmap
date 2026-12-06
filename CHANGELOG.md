@@ -4,7 +4,7 @@
 
 ### Added
 - **Option "Who may change"** (`edit_rights`): `everyone` (default, as before) or `admins`. With `admins`, only Home Assistant administrators may change settings, trips and imports; everybody else may only look. Worldmap asks Home Assistant who is an administrator; if it cannot ask, a change is refused (looking always works).
-- **Watchdog:** the Supervisor restarts Worldmap when its web server stops answering.
+- **Health check:** the image checks that the web server answers. With *Watchdog* switched on in the app page, the Supervisor restarts Worldmap when it stops answering.
 
 ### Changed
 - **Smaller and safer backups:** map tiles and caches are no longer in the backup (they are downloaded or rebuilt again). Before a backup, the database is written into one complete file.

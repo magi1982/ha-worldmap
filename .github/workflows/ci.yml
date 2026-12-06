@@ -24,8 +24,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      - name: Tests with coverage
-        run: python -m pytest -q --cov=worldmap/app/worldmap --cov-report=term
+      - name: Tests (coverage at least 85 %)
+        run: python -m pytest -q --cov=worldmap/app/worldmap --cov-report=term --cov-fail-under=85
       - name: Ruff
         run: ruff check .
       - name: Ruff format

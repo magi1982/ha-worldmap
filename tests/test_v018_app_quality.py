@@ -36,7 +36,7 @@ def test_versions_and_changelog_match():
 
 def test_config_watchdog_backup_builder():
     cfg = yaml.safe_load((ADDON / "config.yaml").read_text(encoding="utf-8"))
-    assert cfg["watchdog"] == "tcp://[HOST]:[PORT:8099]"
+    assert "watchdog" not in cfg  # obsolete: the Dockerfile has a HEALTHCHECK
     assert {"*/tiles/*", "*/atlas-*.json.gz", "*/est-roads.json.gz"} <= set(cfg["backup_exclude"])
     assert cfg["backup_pre"] == "python3 -m worldmap.backup"
     assert cfg["homeassistant"] and cfg["options"]["edit_rights"] == "everyone"
@@ -44,6 +44,7 @@ def test_config_watchdog_backup_builder():
     assert not (ADDON / "build.yaml").exists()
     docker = (ADDON / "Dockerfile").read_text(encoding="utf-8")
     assert "ARG BUILD_FROM=ghcr.io/home-assistant/base-python:" in docker
+    assert "HEALTHCHECK" in docker and "127.0.0.1:8099" in docker
     assert 'org.opencontainers.image.source="https://github.com/magi1982/ha-worldmap"' in docker
     wf = yaml.safe_load((ROOT / ".github" / "workflows" / "builder.yaml").read_text(encoding="utf-8"))
     assert "build" in wf["jobs"] and "manifest" in wf["jobs"]

@@ -12,8 +12,6 @@ ingress: true
 panel_icon: mdi:earth
 panel_title: Worldmap
 panel_admin: false  # every Home Assistant user sees Worldmap; who may change things is the option "edit_rights"
-# 0.18: the Supervisor restarts the app when the web server stops answering
-watchdog: tcp://[HOST]:[PORT:8099]
 # 0.18: map tiles and caches are downloaded or rebuilt again – they do not belong into a backup
 backup_exclude:
   - "*/tiles/*"

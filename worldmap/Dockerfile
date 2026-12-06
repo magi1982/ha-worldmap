@@ -18,6 +18,10 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 WORLDMAP_DATA=/data
 CMD [ "/run.sh" ]
 
+# 0.18: the web server must answer; the Supervisor watchdog restarts an unhealthy app
+HEALTHCHECK --interval=60s --timeout=10s --start-period=120s --retries=3 \
+    CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8099/', timeout=8)" || exit 1
+
 LABEL \
     org.opencontainers.image.title="Worldmap" \
     org.opencontainers.image.description="Your trips on a map – from Home Assistant, OwnTracks and Google exports, with smart questions. Works offline." \

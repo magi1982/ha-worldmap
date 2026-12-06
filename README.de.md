@@ -148,7 +148,7 @@ Alles lässt sich in der App (⚙️ **Einstellungen**) oder in der App-Konfigur
 - Die Oberfläche ist nur über Home Assistant Ingress erreichbar. Der optionale OwnTracks-Port nimmt nur angemeldete `POST`s an.
   OwnTracks nutzt einfaches HTTP: Im eigenen Netz ist das Passwort lesbar. Öffne Port 8098 nur im eigenen Netz.
 - Option `edit_rights: admins`: Nur Home-Assistant-Admins dürfen in Worldmap etwas ändern.
-- Der Supervisor startet Worldmap neu, wenn der Webserver nicht mehr antwortet (Watchdog).
+- Ein Health-Check prüft den Webserver. Mit eingeschaltetem *Watchdog* auf der App-Seite startet der Supervisor Worldmap neu, wenn er nicht mehr antwortet.
 - Eingabeprüfung, parametrisiertes SQL, XXE-sicheres XML, CSV-Export ohne Formel-Einschleusung, Content-Security-Policy, escapte Ausgaben.
 - CI: Tests, Ruff, Bandit, pip-audit, CodeQL, Dependabot, Home-Assistant-Add-on-Linter und ein Datenschutz-Check. Siehe [SECURITY.md](SECURITY.md).
 
