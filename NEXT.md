@@ -147,16 +147,12 @@ Not checked here: bandit and coverage (not installable in the review sandbox –
 - AppArmor and watchdog changes need a test on real Home Assistant hardware (aarch64 and amd64).
 - Changing German option values (point 7) is breaking: only with a migration and `breaking_versions`.
 
-**Open questions for Michael:**
-1. Pre-built images on GHCR? (a) yes, with the new builder workflow · (b) no, keep the local build · (c) later.
-2. Rights for non-admin users? (a) all users may do everything (today) · (b) non-admins only look, admins change
-   settings and delete · (c) a setting "who may change things" (default: everybody).
-3. Backup of the database? (a) WAL checkpoint before the backup (`backup_pre`, app keeps running)
-   · (b) `backup: cold` (app stops for a few seconds) · (c) leave as is.
-4. German option values (`mittel|hoch|bestätigt`)? (a) change to English values with a migration (breaking)
-   · (b) keep, only better translations · (c) later.
-5. Companion integration for sensors, actions and calendar? (a) yes, plan it as its own project in `NEXT.md`
-   · (b) no, the app stays alone · (c) only fix the sensors first (keep `/api/states`, document the limits).
+**Decided by the maintainer (06.12.):**
+1. Images: pre-built on GHCR with the new builder workflow. Home Assistant only downloads them.
+2. Rights: a new option "who may change things" (everybody / admins only). Default: everybody, as today.
+3. Backup: exclude the tile cache (`backup_exclude`) and save the database cleanly before the backup (`backup_pre` WAL checkpoint). The app keeps running.
+4. German option values stay (no breaking change); only the translations get better.
+5. No companion integration. The README explains the limits of the `sensor.worldmap_*` entities (no unique ID, missing for a short time after an HA restart).
 
 **Tests:**
 - Version test: `config.yaml`, `__init__.py`, `pyproject.toml` equal; `CHANGELOG.md` = `worldmap/CHANGELOG.md`.
