@@ -4,8 +4,6 @@
 
 <h1 align="center">All your trips on one map – fully local.</h1>
 
-<p align="center">From Home Assistant, OwnTracks and Google exports: Worldmap finds your trips, asks a few smart questions and shows everything on a fast map.</p>
-
 <p align="center">
   <a href="https://github.com/magi1982/ha-worldmap/releases"><img src="https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-worldmap%2Fmain%2Fworldmap%2Fconfig.yaml&amp;query=%24.version&amp;label=version&amp;color=1E63E9&amp;style=for-the-badge" alt="Version"></a>
   <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-app-18A0D8?style=for-the-badge" alt="Home Assistant app"></a>
