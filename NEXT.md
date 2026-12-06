@@ -64,6 +64,109 @@ Ideen werden zuerst hier gesammelt. Code entsteht erst nach einem ausdrückliche
 
 ## Next update – waiting for "mach es" / Nächstes Update – wartet auf „mach es“
 
+### Next version · App quality review (06.12., maintainer) – waiting for "mach es"
+
+Worldmap is a Home Assistant **app** (add-on), not an integration. The integration quality scale
+(Bronze … Platinum) does not apply. This review checks the app against the Home Assistant app rules
+(developer docs "App configuration" and the builder migration post of 02.04.2026) and our own working rules.
+Checked on 0.17.0: 211 tests green, ruff check green, privacy check green, `node --check` green.
+Not checked here: bandit and coverage (not installable in the review sandbox – CI runs bandit).
+
+**Fine today (keep):**
+- Ingress UI, only the Ingress proxy IP may connect; security headers with a strict CSP.
+- Own AppArmor profile (`deny mount`, no `sys_admin`, writes only `/data` and temp); a test guards the rating.
+- No `host_network`, no `privileged`, no `full_access`, no `docker_api`, `hassio_role` = default.
+- `hassio_api` is needed (the app writes its own options), `homeassistant_api` is needed (states, recorder, notify).
+- Schema validates every option (regex for entities, colours, dates; ranges for numbers); secrets use `password`.
+- OwnTracks port 8098 is off by default; Basic auth with constant-time compare, lockout and a body limit.
+- `init: false` (correct for the s6-overlay base image); `arch` aarch64 + amd64; OCI labels; pinned base image tag.
+- Translations EN/DE for every option; `DOCS.md`, `icon.png` (256 × 256, square), `logo.png` in the app folder.
+- CI: pytest, ruff, bandit, pip-audit, JS syntax, privacy guard, CodeQL (Python + JS), `frenck/action-addon-linter`,
+  Dependabot (pip, actions, docker).
+- README EN/DE with the "More from magi builds" block.
+
+**Missing or weak – ranked by importance:**
+1. **Build setup is outdated (risk: the app stops building).** `build.yaml` with `build_from` is no longer used
+   by the new builder; the Supervisor reads it only for backward compatibility, with warnings. From Supervisor
+   2026.04.0 `BUILD_FROM` is not given by default. Our `Dockerfile` has `ARG BUILD_FROM` without a default.
+2. **No pre-built image (`image:` is missing).** Every user builds the image on the Home Assistant box (pip install,
+   15 MB tiles). This is slow on small hardware and each user can get a different build. No release workflow
+   publishes images to GHCR.
+3. **`worldmap/CHANGELOG.md` is out of date.** It stops at 0.15.1; the root file is at 0.17.0. Users see the old
+   file in the app store. No test keeps the two files equal (Bifrost has such a test).
+4. **No `watchdog`.** When the web server hangs, the Supervisor does not restart the app.
+5. **Backups:** no `backup_exclude` – the tile cache (`/data/tiles`, atlas caches) goes into every backup.
+   The SQLite database runs in WAL mode with a hot backup; a backup can catch a half-written state.
+6. **`panel_admin: false` + full rights inside the app.** Every Home Assistant user can change settings, the
+   Google key, OwnTracks passwords and delete trips. Ingress sends `X-Remote-User-*` headers that are not used yet
+   (they name the user; the admin status must be looked up separately).
+7. **Option values in German inside the schema** (`ask_below: mittel|hoch|bestätigt`, default `who_options: Paar,
+   Familie`). An English user sees German values. Changing them is a breaking change for existing setups.
+8. **No translation for the port** (`network:` section with `8098/tcp` in `translations/*.yaml`).
+9. **No minimum Home Assistant version** (`homeassistant:`) and no `breaking_versions` for future breaking changes.
+10. **Small points:** `pyproject.toml` still says version 0.6.1 (no test); `ruff format --check` would change
+    59 files (CI runs only `ruff check`); no coverage number in CI; README says "Add-ons" (Home Assistant now says
+    "Apps") and has no "Add repository" my-link button; `logo.png` is 500 × 118 (docs suggest about 250 × 100);
+    AppArmor allows `/** r` (read everywhere in the container – could be narrower); OwnTracks uses plain HTTP in
+    the LAN (password readable in the LAN – document it).
+
+**Proposed changes (one version, e.g. 0.18.0):**
+- [ ] Builder migration: delete `build.yaml`; `Dockerfile` gets `FROM` with the multi-arch Home Assistant
+      Python base image (pinned tag – check the exact name first), `LABEL`s (OCI + `io.hass.type="app"`, `io.hass.version`, `io.hass.arch`), `ARG`s with defaults.
+- [ ] New workflow `builder.yaml` (copy of the apps-example workflow): build aarch64 + amd64 on every PR (no push),
+      publish to `ghcr.io/magi1982/worldmap` only from the release run; then add `image: ghcr.io/magi1982/worldmap`.
+- [ ] Release workflow like the other repos (version from `config.yaml`, tag, release notes from `CHANGELOG.md`).
+- [ ] Copy `CHANGELOG.md` to `worldmap/CHANGELOG.md` and add a test that both are equal and that `config.yaml`,
+      `__init__.py` and `pyproject.toml` have the same version.
+- [ ] `watchdog: tcp://[HOST]:[PORT:8099]` (or a small `/healthz` route that checks the database).
+- [ ] `backup_exclude: ["tiles/**", "atlas-*.json.gz", "est-roads.json.gz"]` (caches are rebuilt). For SQLite:
+      `backup_pre`/`backup_post` that run a WAL checkpoint, or `backup: cold` – see question 3.
+- [ ] Rights inside the app (see question 2), based on the Ingress user headers.
+- [ ] Translations: `network: { 8098/tcp: … }` in EN and DE.
+- [ ] `homeassistant:` minimum version (the oldest version we test with).
+- [ ] CI: `ruff format --check` (one format-only commit first), `pytest --cov` with a lower limit, a secret scan
+      (e.g. gitleaks) and the "security gate" job above.
+- [ ] README EN/DE: "Apps" wording, my-link button "Add repository", a short "Security rating" part, OwnTracks
+      over plain HTTP in the LAN. `logo.png` at about 250 × 100.
+- [ ] AppArmor: replace `/** r` with the paths the app needs; test on real hardware before the release.
+
+**Could any part be better as an integration? (only described, not decided)**
+- **Sensors.** Today the app writes `sensor.worldmap_*` with `POST /api/states`. These sensors have no
+  `unique_id`, no device, are not in the entity registry (no rename, no area) and disappear after a Home Assistant
+  restart until the next write. A small companion integration would give real entities with a device.
+- **Actions** (`worldmap.add_trip`, `worldmap.import_file`), a **calendar entity** with all trips, and
+  **actionable notifications** need Home Assistant itself. Only an integration can register them cleanly.
+- **How:** the app announces itself with Supervisor discovery (`discovery:` in `config.yaml`), the integration
+  sets itself up from it and reads the app's API. The app keeps the UI, the database, the import and the maps.
+- **Cost:** a second repository (HACS), its own quality scale (Bronze … Platinum), and two parts that must fit
+  together on every update.
+
+**Limits:**
+- No new features and no new look; the UI does not change (except the rights in question 2).
+- The new builder and GHCR publishing need a GitHub run by the maintainer; Claude sessions cannot push tags.
+- AppArmor and watchdog changes need a test on real Home Assistant hardware (aarch64 and amd64).
+- Changing German option values (point 7) is breaking: only with a migration and `breaking_versions`.
+
+**Open questions for Michael:**
+1. Pre-built images on GHCR? (a) yes, with the new builder workflow · (b) no, keep the local build · (c) later.
+2. Rights for non-admin users? (a) all users may do everything (today) · (b) non-admins only look, admins change
+   settings and delete · (c) a setting "who may change things" (default: everybody).
+3. Backup of the database? (a) WAL checkpoint before the backup (`backup_pre`, app keeps running)
+   · (b) `backup: cold` (app stops for a few seconds) · (c) leave as is.
+4. German option values (`mittel|hoch|bestätigt`)? (a) change to English values with a migration (breaking)
+   · (b) keep, only better translations · (c) later.
+5. Companion integration for sensors, actions and calendar? (a) yes, plan it as its own project in `NEXT.md`
+   · (b) no, the app stays alone · (c) only fix the sensors first (keep `/api/states`, document the limits).
+
+**Tests:**
+- Version test: `config.yaml`, `__init__.py`, `pyproject.toml` equal; `CHANGELOG.md` = `worldmap/CHANGELOG.md`.
+- Config test: `image`, `watchdog`, `backup_exclude`, `homeassistant` exist; no `build.yaml`; Dockerfile has `FROM`
+  with a pinned tag and the `io.hass.*` labels.
+- Translation test: every option and every port in `config.yaml` has a name and description in EN and DE.
+- Rights test (if 2b/2c): a non-admin request to a changing route gets 403; reading still works.
+- Backup test (if 3a): the pre-backup step leaves no `-wal` content behind.
+- CI: builder workflow builds both architectures on a PR; add-on linter green.
+
 ### 10 ideas (24.11., waiting for "mach es" per idea)
 - [ ] 1 "Heute vor X Jahren": dashboard tile + wall tablet + optional notification, sensor (S)
 - [ ] 2 Travel diary per trip: day by day place, km, transport, historical weather (Open-Meteo, cached), note per day (M)
