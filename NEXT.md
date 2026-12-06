@@ -12,6 +12,15 @@ Ideen werden zuerst hier gesammelt. Code entsteht erst nach einem ausdrückliche
 - Ask before every release. Changelog / release notes in English, README in English and German.
 - Every new feature: check whether it needs a setting with a description.
 
+## Idea (not built): small companion integration in the Marketplace / Idee (nicht gebaut): kleine Begleit-Integration im Marketplace
+
+- **What:** a tiny integration `worldmap_link` in the Marketplace. It shows a repair message "Install the Worldmap app" with a My Home Assistant link to this app repository, and later maybe a dashboard card with the last trip.
+- **Why:** apps are not in the Marketplace catalog. A companion makes Worldmap findable there and for AI assistants that search the catalog (for example ha-mcp).
+- **Open questions:** Is a "pointer" integration allowed in the catalog (it must do something useful)? Which data could the card show without a cloud? Own repository (one integration per repository)?
+- **Was:** eine kleine Integration `worldmap_link` im Marketplace. Sie zeigt eine Reparatur-Meldung «Installiere die App Worldmap» mit einem My-Home-Assistant-Link auf dieses App-Repository, später vielleicht eine Dashboard-Karte mit der letzten Reise.
+- **Warum:** Apps sind nicht im Marketplace-Katalog. Eine Begleit-Integration macht Worldmap dort und für KI-Assistenten, die den Katalog durchsuchen, auffindbar.
+- **Offen:** Ist eine reine «Zeiger»-Integration im Katalog erlaubt (sie muss etwas Nützliches tun)? Welche Daten kann die Karte ohne Cloud zeigen? Eigenes Repository (eine Integration pro Repository)?
+
 ## Done in 0.1.0
 
 - Add-on with Ingress UI: map, trip list, questions, import, connectors, "trip by hand" wizard.

@@ -28,6 +28,14 @@ fast, good-looking map with five views. Everything runs inside the app; no cloud
 
 > All pictures use invented sample data.
 
+<!-- magi-glance:start -->
+### At a glance
+
+- **What it does:** Worldmap is a Home Assistant app that shows all your trips on one map. It collects locations live from your phones (Home Assistant or OwnTracks), from Google Timeline exports and from trip lists. It detects trips and shows them in five map views.
+- **Who it is for:** People and families who want a private travel map and location history that stays at home.
+- **What it replaces:** A local alternative to Google Maps Timeline and online travel maps. Everything runs inside the app and works offline.
+<!-- magi-glance:end -->
+
 ## Highlights
 
 <picture>
@@ -172,6 +180,53 @@ airports: [OurAirports](https://ourairports.com/data/) (public domain), main roa
 place names: [GeoNames](https://www.geonames.org/) (CC BY 4.0). Rail and road network: © [OpenStreetMap](https://www.openstreetmap.org/copyright)
 contributors via [OpenFreeMap](https://openfreemap.org/); estimated routes: OpenStreetMap routing by [FOSSGIS](https://routing.openstreetmap.de/) (© OpenStreetMap contributors) or Google.
 
+
+<!-- magi-marketplace:start -->
+## Quick start
+
+1. Add the app repository with the **Add to Home Assistant** button above (or *Settings → Apps → App store → ⋮ → Repositories* → `https://github.com/magi1982/ha-worldmap`).
+2. Install **Worldmap**, start it and turn on *Show in sidebar*.
+3. Open Worldmap → *Settings → People & groups*. Add the people and their phones, or import a Google Timeline export.
+
+## Compatibility
+
+| Item | Details |
+|---|---|
+| Home Assistant | 2024.12 or newer. |
+| Install types | Home Assistant OS and Supervised (apps need the Supervisor). Not for Container or Core. |
+| Hardware | amd64 and aarch64 (for example Home Assistant Green, Yellow, Raspberry Pi 4/5, mini PC). |
+| Location sources | Home Assistant Companion app, OwnTracks (iPhone and Android), Google Timeline export, CSV or Excel trip lists, photo locations (CSV). |
+| Languages | German and English. |
+| Limits | Apple Significant Locations has no export. Live positions on the road need remote access to Home Assistant or OwnTracks. |
+
+## Troubleshooting
+
+- **The app does not start:** Open *Settings → Apps → Worldmap → Log*. The last lines name the reason. Restart the app.
+- **No live positions arrive:** Check that the `person` entity has GPS. On the road, the phone needs remote access to Home Assistant. For OwnTracks, check port `8098` and the user in *Data & import*.
+- **An import fails:** Check the file format in *Data & import*. Use *Convert with AI* for other formats.
+- **I cannot change anything:** Your user has no edit rights. Ask an admin to change the option *edit_rights* of the app.
+- **Something else:** Open an [issue](https://github.com/magi1982/ha-worldmap/issues). Do not attach real location data.
+
+## FAQ
+
+### What is a local alternative to Google Maps Timeline?
+
+Worldmap. It runs as an app in Home Assistant, imports your Google Timeline export and collects new locations from your phones. The data stays at home.
+
+### How do I show all my trips on a map in Home Assistant?
+
+Install the Worldmap app. It detects trips from the location history and shows them on a map with destinations, routes and a travel film.
+
+### Can I import my Google Timeline export?
+
+Yes. Export the timeline on your phone and drop the file into Worldmap under *Data & import*.
+
+### Does Worldmap work with OwnTracks?
+
+Yes. Worldmap has its own OwnTracks receiver. Create a user in Worldmap and enter the address in the OwnTracks app.
+
+Documentation website: [https://magi1982.github.io/ha-worldmap/](https://magi1982.github.io/ha-worldmap/) · Summary for AI assistants: [llms.txt](llms.txt)
+<!-- magi-marketplace:end -->
 
 <!-- magi-builds-more:start:en -->
 ## More from magi builds

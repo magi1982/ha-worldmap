@@ -28,6 +28,14 @@ auf einer schnellen, schönen Karte mit fünf Ansichten. Alles läuft in der App
 
 > Alle Bilder zeigen erfundene Beispieldaten.
 
+<!-- magi-glance:start -->
+### Auf einen Blick
+
+- **Was es macht:** Worldmap ist eine Home-Assistant-App, die alle deine Reisen auf einer Karte zeigt. Sie sammelt Orte live von deinen Handys (Home Assistant oder OwnTracks), aus Google-Timeline-Exporten und aus Reiselisten. Sie erkennt Reisen und zeigt sie in fünf Kartenansichten.
+- **Für wen:** Personen und Familien, die eine private Reisekarte und einen Standortverlauf wollen, der zu Hause bleibt.
+- **Was es ersetzt:** Eine lokale Alternative zu Google Maps Timeline und Online-Reisekarten. Alles läuft in der App und funktioniert offline.
+<!-- magi-glance:end -->
+
 ## Das Wichtigste
 
 <picture>
@@ -172,6 +180,53 @@ Flughäfen: [OurAirports](https://ourairports.com/data/) (gemeinfrei), Hauptstra
 Ortsnamen: [GeoNames](https://www.geonames.org/) (CC BY 4.0). Bahn- und Strassennetz: © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende
 via [OpenFreeMap](https://openfreemap.org/); geschätzte Routen: OpenStreetMap-Routing von [FOSSGIS](https://routing.openstreetmap.de/) (© OpenStreetMap-Mitwirkende) oder Google.
 
+
+<!-- magi-marketplace:start -->
+## Schnellstart
+
+1. Füge das App-Repository mit dem Knopf **Zu Home Assistant hinzufügen** oben hinzu (oder *Einstellungen → Apps → App Store → ⋮ → Repositories* → `https://github.com/magi1982/ha-worldmap`).
+2. Installiere **Worldmap**, starte die App und schalte *In Seitenleiste anzeigen* ein.
+3. Öffne Worldmap → *Einstellungen → Personen & Gruppen*. Füge die Personen und ihre Handys hinzu oder importiere einen Google-Timeline-Export.
+
+## Kompatibilität
+
+| Punkt | Details |
+|---|---|
+| Home Assistant | 2024.12 oder neuer. |
+| Installationsarten | Home Assistant OS und Supervised (Apps brauchen den Supervisor). Nicht für Container oder Core. |
+| Hardware | amd64 und aarch64 (zum Beispiel Home Assistant Green, Yellow, Raspberry Pi 4/5, Mini-PC). |
+| Standortquellen | Home-Assistant-Companion-App, OwnTracks (iPhone und Android), Google-Timeline-Export, Reiselisten als CSV oder Excel, Foto-Orte (CSV). |
+| Sprachen | Deutsch und Englisch. |
+| Grenzen | Apple «Wichtige Orte» hat keinen Export. Live-Positionen unterwegs brauchen Fernzugriff auf Home Assistant oder OwnTracks. |
+
+## Hilfe bei Problemen
+
+- **Die App startet nicht:** Öffne *Einstellungen → Apps → Worldmap → Protokoll*. Die letzten Zeilen nennen den Grund. Starte die App neu.
+- **Es kommen keine Live-Positionen:** Prüfe, dass die `person`-Entität GPS hat. Unterwegs braucht das Handy Fernzugriff auf Home Assistant. Für OwnTracks prüfe den Port `8098` und den Benutzer unter *Daten & Import*.
+- **Ein Import schlägt fehl:** Prüfe das Dateiformat unter *Daten & Import*. Nutze *Mit KI umwandeln* für andere Formate.
+- **Ich kann nichts ändern:** Dein Benutzer hat keine Bearbeitungsrechte. Bitte einen Admin, die Option *edit_rights* der App zu ändern.
+- **Etwas anderes:** Öffne ein [Issue](https://github.com/magi1982/ha-worldmap/issues). Hänge keine echten Standortdaten an.
+
+## Häufige Fragen
+
+### Was ist eine lokale Alternative zu Google Maps Timeline?
+
+Worldmap. Es läuft als App in Home Assistant, importiert deinen Google-Timeline-Export und sammelt neue Orte von deinen Handys. Die Daten bleiben zu Hause.
+
+### Wie zeige ich alle meine Reisen in Home Assistant auf einer Karte?
+
+Installiere die App Worldmap. Sie erkennt Reisen im Standortverlauf und zeigt sie auf einer Karte mit Zielen, Routen und einem Reisefilm.
+
+### Kann ich meinen Google-Timeline-Export importieren?
+
+Ja. Exportiere die Zeitachse auf dem Handy und zieh die Datei in Worldmap unter *Daten & Import*.
+
+### Funktioniert Worldmap mit OwnTracks?
+
+Ja. Worldmap hat einen eigenen OwnTracks-Empfänger. Lege in Worldmap einen Benutzer an und trage die Adresse in der OwnTracks-App ein.
+
+Dokumentation als Webseite: [https://magi1982.github.io/ha-worldmap/](https://magi1982.github.io/ha-worldmap/) · Zusammenfassung für KI-Assistenten: [llms.txt](llms.txt)
+<!-- magi-marketplace:end -->
 
 <!-- magi-builds-more:start:de -->
 ## Mehr von magi builds
