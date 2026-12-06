@@ -24,10 +24,12 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      - name: Tests
-        run: python -m pytest -q
+      - name: Tests with coverage
+        run: python -m pytest -q --cov=worldmap/app/worldmap --cov-report=term
       - name: Ruff
         run: ruff check .
+      - name: Ruff format
+        run: ruff format --check .
       - name: Bandit
         run: bandit -q -r worldmap/app -c pyproject.toml
       - name: Dependency audit
@@ -47,3 +49,18 @@ jobs:
       - uses: frenck/action-addon-linter@v2
         with:
           path: "./worldmap"
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
