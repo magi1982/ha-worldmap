@@ -21,6 +21,13 @@ Ideen werden zuerst hier gesammelt. Code entsteht erst nach einem ausdrückliche
 - **Warum:** Apps sind nicht im Marketplace-Katalog. Eine Begleit-Integration macht Worldmap dort und für KI-Assistenten, die den Katalog durchsuchen, auffindbar.
 - **Offen:** Ist eine reine «Zeiger»-Integration im Katalog erlaubt (sie muss etwas Nützliches tun)? Welche Daten kann die Karte ohne Cloud zeigen? Eigenes Repository (eine Integration pro Repository)?
 
+## Idea (not built, 06.12.): count downloads / Idee (nicht gebaut, 06.12.): Downloads zählen
+
+- **What:** Worldmap is an app, not an integration – Home Assistant pulls the image `ghcr.io/magi1982/worldmap`. The package page on GitHub shows the total downloads (pulls). Idea: a small read-only script `tools/download_stats.py` (or a line in the docs) that shows these numbers; optionally attach a zip to each release only if a companion integration (see above) comes.
+- **Limits:** counts pulls, not users – every update counts again, and our own builds and tests pull too. Repo clone numbers are mostly our own CI and do not show users.
+- **Was:** Worldmap ist eine App, keine Integration – Home Assistant lädt das Image `ghcr.io/magi1982/worldmap`. Die Paket-Seite auf GitHub zeigt die Downloads (Pulls) gesamt. Idee: kleines Skript `tools/download_stats.py` (nur lesend) oder ein Hinweis in der Doku; ein Release-zip erst, falls die Begleit-Integration (oben) kommt.
+- **Grenzen:** zählt Pulls, nicht Nutzer – jedes Update zählt neu, eigene Builds und Tests ziehen auch. Clone-Zahlen des Repos sind fast nur unser eigenes CI.
+
 ## Done in 0.1.0
 
 - Add-on with Ingress UI: map, trip list, questions, import, connectors, "trip by hand" wizard.
