@@ -1,15 +1,44 @@
-<p align="center"><img src="worldmap/logo.png" alt="Worldmap" width="360"></p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/banner.de.png" width="100%" alt="Worldmap – alle Reisen auf einer Karte, ganz lokal">
+</p>
 
-<p align="center"><b>Alle Reisen auf einer Karte – direkt in Home Assistant, komplett lokal.</b><br>
-<a href="README.md">🇬🇧 English</a></p>
+<h1 align="center">Worldmap</h1>
+
+<p align="center">
+  <a href="https://github.com/magi1982/ha-worldmap/releases"><img src="https://img.shields.io/badge/version-0.17.0-1E63E9" alt="Version"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-app-18A0D8" alt="Home Assistant app"></a>
+  <a href="https://github.com/magi1982/ha-worldmap/actions/workflows/ci.yml"><img src="https://github.com/magi1982/ha-worldmap/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/magi1982/ha-worldmap/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E" alt="License: MIT"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00" alt="Buy me a coffee"></a>
+</p>
+
+<p align="center"><b>Alle Reisen auf einer Karte – direkt in Home Assistant, komplett lokal.</b></p>
+
+<p align="center">🇬🇧 <a href="README.md">English</a> · 🇩🇪 <b>Deutsch</b></p>
 
 Worldmap ist ein Home-Assistant-Add-on, das sammelt, wo du überall warst – live von den Handys, aus Exporten der
 Google-Zeitachse und aus Reiselisten. Es erkennt Reisen, stellt ein paar kluge Fragen („Wer war dabei?“) und zeigt alles
 auf einer schnellen, schönen Karte mit fünf Ansichten. Alles läuft im Add-on, kein Cloud-Dienst nötig.
 
-![Karte](docs/images/map.jpg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-01-karte-reisen-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-01-karte-reisen.png" width="100%" alt="Karte «Reisen»">
+</picture>
 
-> Alle Screenshots zeigen erfundene Beispieldaten („Alex“ und „Sam“).
+> Alle Bilder zeigen erfundene Beispieldaten.
+
+## Das Wichtigste
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-02-dashboard-postkarte.png" width="100%" alt="Dashboard &amp; Postkarte"><br><b>Dashboard &amp; Postkarte</b><br><sub>Eine Postkarte pro Reise, ein Länderpass mit Stempeln, Rekorde und Kilometer pro Jahr.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-03-fragen.png" width="100%" alt="Kluge Fragen"><br><b>Kluge Fragen</b><br><sub>«Wer war dabei?» – einmal beantwortet für alle ähnlichen Reisen. Ohne KI.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-04-reiseliste.png" width="100%" alt="Reiseliste"><br><b>Reiseliste</b><br><sub>Im Excel-Stil: Name, Wann, Stationen mit Verkehrsmittel und wer dabei war.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-05-reisefilm.png" width="100%" alt="Reisefilm"><br><b>Reisefilm</b><br><sub>Die Kamera fliegt von Reise zu Reise, jede Route zeichnet sich selbst – als Video speicherbar.</sub></td>
+  </tr>
+</table>
 
 ## Funktionen
 
@@ -55,10 +84,22 @@ auf einer schnellen, schönen Karte mit fünf Ansichten. Alles läuft im Add-on,
 
 ## Installation
 
-1. In Home Assistant **Einstellungen → Add-ons → Add-on Store → ⋮ → Repositories** öffnen und
-   `https://github.com/magi1982/ha-worldmap` hinzufügen.
-2. **Worldmap** installieren, starten und **In Seitenleiste anzeigen** einschalten.
-3. Worldmap öffnen → ⚙️ **Einstellungen → Personen & Gruppen**: Personen (mit Handy) und Gruppen wie Paar oder Familie anlegen.
+<table>
+  <tr>
+    <td width="58%" valign="top">
+      <ol>
+        <li>In Home Assistant <b>Einstellungen → Apps → App Store → ⋮ → Repositories</b> öffnen und <code>https://github.com/magi1982/ha-worldmap</code> hinzufügen.</li>
+        <li><b>Worldmap</b> installieren, starten und <b>In Seitenleiste anzeigen</b> einschalten.</li>
+        <li>Worldmap öffnen → ⚙️ <b>Einstellungen → Personen &amp; Gruppen</b>: Personen (mit Handy) und Gruppen wie Paar oder Familie anlegen.</li>
+      </ol>
+    </td>
+    <td width="42%" valign="top">
+      <b>☕ Kaffee spendieren</b>
+      <p>Gefällt dir Worldmap? Ein Kaffee hält magi builds am Laufen – danke!</p>
+      <p><a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?style=for-the-badge" alt="Buy me a coffee"></a></p>
+    </td>
+  </tr>
+</table>
 
 ## So kommst du an Standortdaten
 
@@ -105,6 +146,12 @@ Alles lässt sich in der App (⚙️ **Einstellungen**) oder in der Add-on-Konfi
 - Die Oberfläche ist nur über Home Assistant Ingress erreichbar. Der optionale OwnTracks-Port nimmt nur angemeldete `POST`s an.
 - Eingabeprüfung, parametrisiertes SQL, XXE-sicheres XML, CSV-Export ohne Formel-Einschleusung, Content-Security-Policy, escapte Ausgaben.
 - CI: Tests, Ruff, Bandit, pip-audit, CodeQL, Dependabot, Home-Assistant-Add-on-Linter und ein Datenschutz-Check. Siehe [SECURITY.md](SECURITY.md).
+
+## Entfernen
+
+1. **Einstellungen → Apps → Worldmap** öffnen und **Deinstallieren** wählen. Reisen und Standortverlauf liegen in der App. Lade vorher das *Worldmap-Paket* herunter, wenn du sie behalten willst.
+2. Optional: `https://github.com/magi1982/ha-worldmap` unter **App Store → ⋮ → Repositories** entfernen.
+3. Nutzt du OwnTracks: Lösche in der OwnTracks-App die Verbindung zu Worldmap.
 
 ## Entwicklung
 
