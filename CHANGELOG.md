@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.18.0 – 2026-12-06
+
+### Added
+- **Option "Who may change"** (`edit_rights`): `everyone` (default, as before) or `admins`. With `admins`, only Home Assistant administrators may change settings, trips and imports; everybody else may only look. Worldmap asks Home Assistant who is an administrator; if it cannot ask, a change is refused (looking always works).
+- **Watchdog:** the Supervisor restarts Worldmap when its web server stops answering.
+
+### Changed
+- **Smaller and safer backups:** map tiles and caches are no longer in the backup (they are downloaded or rebuilt again). Before a backup, the database is written into one complete file.
+- **New Home Assistant builder:** `build.yaml` is gone; the `Dockerfile` names the multi-arch base image and the labels. A new workflow builds the app for aarch64 and amd64 and publishes it to `ghcr.io/magi1982/worldmap`.
+- Minimum Home Assistant version 2024.12.0; translated description for the OwnTracks port (it uses plain HTTP in the local network).
+- `worldmap/CHANGELOG.md` (shown in the app store) is the same as this file again; a test keeps them equal and checks that all version numbers match.
+- README (English and German): "Apps" instead of "Add-ons", the new option, backups, and the limits of the `sensor.worldmap_*` entities.
+
 ## 0.17.0 – 2026-11-25
 
 ### Changed

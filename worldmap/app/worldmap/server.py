@@ -23,6 +23,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from . import airports, asking, geosearch, places, routeservice, vague
+from .access import AdminLookup, ha_users, may_change
 from .atlas import Atlas
 from .db import CONFIDENCE
 from .engine import Engine
@@ -367,6 +368,7 @@ class App:
         self.allowed_ips = allowed_ips
         self.busy = threading.Lock()
         self.supervisor = Supervisor()
+        self.admins = AdminLookup(ha_users)  # 0.18: option "Who may change" = admins
         self.atlas = getattr(engine, "atlas", None) or Atlas(engine, os.environ.get("WORLDMAP_DATA"))
         self.style = StyleStore(os.environ.get("WORLDMAP_DATA"))
         self.sync_state: dict = {}
@@ -451,6 +453,19 @@ def make_handler(app: App):
             if self.client_address[0] in app.allowed_ips:
                 return True
             self._send(HTTPStatus.FORBIDDEN, {"error": "forbidden"})
+            return False
+
+        def _can_change(self) -> bool:
+            return may_change(eng.s.edit_rights, self.headers.get("X-Remote-User-Id"), app.admins)
+
+        def _allowed_change(self) -> bool:
+            """0.18: POST, PATCH and DELETE – also the option "Who may change" (admins only)."""
+            if not self._allowed():
+                return False
+            if self._can_change():
+                return True
+            self._send(HTTPStatus.FORBIDDEN, {"error": "Nur Home-Assistant-Admins dürfen hier etwas ändern (Einstellung «Wer darf ändern»).",
+                                              "code": "admins_only"})
             return False
 
         def _send(self, status, body, ctype="application/json", extra=None):
@@ -569,6 +584,7 @@ def make_handler(app: App):
                     "persons": eng.s.labels, "who_options": eng.s.who_options, "colors": eng.s.colors(),
                     "home": eng.home, "routing": eng.s.routing, "max_upload_mb": eng.s.max_upload_mb,
                     "place_search": eng.s.place_search if eng.s.place_search != "google" or eng.s.google_maps_api_key else "offline",
+                    "can_change": self._can_change(),
                 })
             m = re.fullmatch(r"/api/atlas/(core|tracks|labels|reg)", path)
             if m:
@@ -641,7 +657,7 @@ def make_handler(app: App):
 
         # ---------------------------------------------------- POST/PATCH/DELETE
         def do_POST(self):  # noqa: N802
-            if not self._allowed():
+            if not self._allowed_change():
                 return
             path, q = self._route()
             try:
@@ -741,7 +757,7 @@ def make_handler(app: App):
             return self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
         def do_PATCH(self):  # noqa: N802
-            if not self._allowed():
+            if not self._allowed_change():
                 return
             path, _ = self._route()
             m = re.fullmatch(r"/api/trips/(\d+)", path)
@@ -764,7 +780,7 @@ def make_handler(app: App):
             return self._send(HTTPStatus.OK, eng.db.trip(tid))
 
         def do_DELETE(self):  # noqa: N802
-            if not self._allowed():
+            if not self._allowed_change():
                 return
             path, _ = self._route()
             m = re.fullmatch(r"/api/trips/(\d+)", path)

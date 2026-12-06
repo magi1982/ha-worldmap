@@ -100,3 +100,10 @@ configuration:
   log_level:
     name: Log level
     description: Amount of log output.
+  edit_rights:
+    name: Who may change
+    description: >-
+      everyone = every Home Assistant user who can open Worldmap may change settings, trips and imports (as before).
+      admins = only Home Assistant administrators may change things; everybody else may only look.
+network:
+  8098/tcp: OwnTracks (optional). Open it only in your local network. OwnTracks uses plain HTTP, so the password can be read in your local network.

@@ -116,7 +116,7 @@ fast, good-looking map with five views. Everything runs inside the add-on; no cl
 
 ## Configuration
 
-Everything can be set in the app (⚙️ **Settings**) or in the add-on configuration; each option has a description.
+Everything can be set in the app (⚙️ **Settings**) or in the app configuration; each option has a description.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -138,14 +138,24 @@ Everything can be set in the app (⚙️ **Settings**) or in the add-on configur
 | `hint_keywords` | – | `word=answer` – suggested when a file or folder name contains the word |
 | `routing` | `tiles` | `tiles` = rail/road network from OpenStreetMap tiles (local after the first download); `off` |
 | `notify_service` / `notify_mode` | – / `weekly` | e.g. `notify.mobile_app_phone`; `off`, `instant`, `daily`, `weekly` |
+| `edit_rights` | `everyone` | who may change settings, trips and imports: `everyone` or `admins` (only Home Assistant administrators; everybody else may only look) |
 
 ## Privacy & security
 
-- Location history stays in the add-on's `/data` folder (part of your Home Assistant backups). Nothing is uploaded.
-  The only downloads are OpenStreetMap tiles by tile number (once; then cached).
+- Location history stays in the app's `/data` folder (part of your Home Assistant backups). Nothing is uploaded.
+  The only downloads are OpenStreetMap tiles by tile number (once; then cached). Tiles and caches are not in the backup;
+  before a backup, Worldmap writes its database into one complete file.
 - The UI is only reachable through Home Assistant Ingress. The optional OwnTracks port accepts only authenticated `POST`s.
+  OwnTracks uses plain HTTP: in your local network the password can be read. Open port 8098 only in your local network.
+- Option `edit_rights: admins`: only Home Assistant administrators may change things in Worldmap.
+- The Supervisor restarts Worldmap when its web server stops answering (watchdog).
 - Input validation, parameterised SQL, XXE-safe XML, CSV-injection-safe export, Content-Security-Policy, escaped output.
 - CI: tests, Ruff, Bandit, pip-audit, CodeQL, Dependabot, Home Assistant add-on linter and a privacy guard. See [SECURITY.md](SECURITY.md).
+
+## Known limits
+
+- The sensors `sensor.worldmap_*` are written by the app. They have no unique ID, so you cannot rename them or give them an area in Home Assistant. After a Home Assistant restart they are missing for a few minutes, until Worldmap writes them again.
+- Apple "Significant Locations" cannot be read (no export, no API).
 
 ## Removal
 

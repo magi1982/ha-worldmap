@@ -9,7 +9,10 @@ All your trips on one map. Open **Worldmap** in the sidebar.
 3. **Questions** – answer "who was there?" for new trips.
 4. **+ Trip by hand** – add old trips without any data; they appear as an estimated area on the map.
 
-Privacy: all data stays in this add-on (`/data`, included in backups). The only downloads are OpenStreetMap
+**Who may change** (option `edit_rights`): `everyone` (default) or `admins` – then only Home Assistant
+administrators may change settings, trips and imports; everybody else may only look.
+
+Privacy: all data stays in this app (`/data`, included in backups; map tiles and caches are left out). The only downloads are OpenStreetMap
 map tiles by tile number (for the rail and road network), cached afterwards.
 
 Full documentation (English and German): https://github.com/magi1982/ha-worldmap

@@ -45,6 +45,7 @@ class Settings:
     school_holidays: list = field(default_factory=list)
     max_upload_mb: int = 200
     log_level: str = "info"
+    edit_rights: str = "everyone"                         # 0.18: everyone | admins – who may change things
 
     @property
     def labels(self) -> list[str]:
@@ -141,4 +142,6 @@ def from_dict(raw: dict) -> Settings:
         s.routing = "tiles"
     if s.notify_mode not in ("off", "instant", "daily", "weekly"):
         s.notify_mode = "weekly"
+    if s.edit_rights not in ("everyone", "admins"):
+        s.edit_rights = "everyone"
     return s

@@ -1,5 +1,97 @@
 # Changelog
 
+## 0.18.0 – 2026-12-06
+
+### Added
+- **Option "Who may change"** (`edit_rights`): `everyone` (default, as before) or `admins`. With `admins`, only Home Assistant administrators may change settings, trips and imports; everybody else may only look. Worldmap asks Home Assistant who is an administrator; if it cannot ask, a change is refused (looking always works).
+- **Watchdog:** the Supervisor restarts Worldmap when its web server stops answering.
+
+### Changed
+- **Smaller and safer backups:** map tiles and caches are no longer in the backup (they are downloaded or rebuilt again). Before a backup, the database is written into one complete file.
+- **New Home Assistant builder:** `build.yaml` is gone; the `Dockerfile` names the multi-arch base image and the labels. A new workflow builds the app for aarch64 and amd64 and publishes it to `ghcr.io/magi1982/worldmap`.
+- Minimum Home Assistant version 2024.12.0; translated description for the OwnTracks port (it uses plain HTTP in the local network).
+- `worldmap/CHANGELOG.md` (shown in the app store) is the same as this file again; a test keeps them equal and checks that all version numbers match.
+- README (English and German): "Apps" instead of "Add-ons", the new option, backups, and the limits of the `sensor.worldmap_*` entities.
+
+## 0.17.0 – 2026-11-25
+
+### Changed
+- **Worldmap for every Home Assistant user** (`panel_admin: false`): the sidebar entry – also in the Companion app –
+  is no longer limited to administrators. Users do not become admins and get no other rights in Home Assistant,
+  but inside Worldmap they can do everything: see all trips and places of all tracked persons, edit and delete
+  trips, import and export data, change the app's settings (persons, notifications, OwnTracks, Google key) and send
+  a test notification. Managing the add-on itself (configuration, logs, start/stop, updates) stays admin only.
+
+## 0.16.5 – 2026-11-25
+
+### Fixed
+- **Map server refuses ("403 Forbidden")**: the add-on retried every 2 minutes and each time read all GPS points
+  and ran through every open gap (tens of thousands) only to fail again – wasted CPU on small Home Assistant
+  hardware and log lines with an ever-growing counter. Now:
+  - a refusal pauses tile downloads for 1 h, then 6 h, then 24 h (429 "too many requests" keeps the short pause);
+  - while paused nothing is scanned at all, and a running pass stops at the first refused tile;
+  - at most one tile every 1.5 s, sent with a clear user agent (`Worldmap-HomeAssistant-Addon/<version>` and the
+    repository address) so the server operator can see who asks;
+  - the log shows numbers per pass, only when they change, and says when the next try is;
+  - the map's progress note says "Kartenserver lehnt gerade ab – neuer Versuch in … Std.".
+- Start right after a Home Assistant restart: when Home Assistant answers "502" and the home zone is not readable
+  yet, the add-on tries again every 30 s (up to 5 times) instead of skipping the first rebuild.
+- Start script uses `bashio::app.version` (the old call is deprecated), with a fallback for older base images.
+- The Python package version now follows the add-on version (it was stuck at 0.6.1); a test keeps them in sync.
+
+## 0.16.4 – 2026-11-25
+
+### Fixed
+- 🎨 drawer: changing a setting under "Mehr für die Karte …" folded that part shut and jumped back to the top,
+  because the drawer is redrawn after every change. It now stays open at the same scroll position.
+
+## 0.16.3 – 2026-11-25
+
+### Fixed
+- **Moving flights follow the look**: with the animation on, the flying vehicles were still the classic planes.
+  Now 💎 crystals send comets with a glowing, tapering tail, a bright core, crystal dust and a crystal at the head;
+  ⭐ stars a golden plane with sparkles; 🏅 medals a paper plane – each with its shadow on the ground. The static
+  comet is only drawn when the animation is off, so nothing appears twice.
+
+## 0.16.2 – 2026-11-25
+
+### Fixed
+- **🎨 drawer on the map**: buttons, switches and sliders did nothing since 0.15.1. The safer style setter (no
+  prototype pollution) could not see the drawer's live-style proxy; the proxy now answers that check. A test
+  guards it.
+- Saving into a preset no longer resets unsaved changes on the map – only "Laden" changes what you see.
+- Phones: the 🎨 drawer is a bottom sheet over the whole page (78 % of the screen) instead of a small box inside the
+  map that cut off its own buttons; the preset list scrolls on its own.
+
+## 0.16.1 – 2026-11-25
+
+### Changed
+- The 🎨 button on the map shows only the essentials: your three presets, then base map, light/dark and the look
+  of places & flights; this map's own settings are folded away, everything else is under "Alle Einstellungen".
+- "Kartenstil" settings page starts with **Meine Designs**: three boxes with name, a short summary
+  (base map · look · light/dark), "Übernehmen", "💾 Aktuelles hier speichern" and "☆ Als Start", plus a
+  three-step explanation. The box that matches what is set right now is highlighted.
+- The quick bar on the map hides while the 🎨 drawer is open (the drawer has the presets itself).
+
+## 0.16.0 – 2026-11-25
+
+### Added
+- **🌍 Earth base map**: a drawn landscape (forests, mountains with snow, deserts, steppe, ice) as ready-made WebP
+  picture tiles for the whole world down to zoom 5, shipped with the add-on. Home Assistant only serves files
+  (`/tiles/earth/<z>/<x>/<y>.webp`, numbers only, cached for a year); deeper zoom uses the closest level.
+  Build tool in `tools/earthtiles/`.
+- **Looks for places and flights** (`map.look`): ⭐ stars, 💎 crystals (flights as comets) and 🏅 medals with the
+  number of visits; flights get an aircraft with a shadow and a trail that fades in. "Classic" stays the default
+  and draws the map exactly as before.
+- **Preset 1–3**: save the current look into one of three presets, rename them, load them with one tap from the
+  quick bar on the map, and mark one with ★ as the design the map opens with. Stored on the server, so every
+  device sees the same presets (`POST /api/style/presets/<1-3>` with `save`, `rename`, `default`, `load`).
+
+### Security
+- Preset names are cleaned (no control characters or angle brackets, max. 24 characters) and escaped when shown;
+  preset styles go through the same schema validation as every other style.
+- The tile route only accepts numbers and checks them against the zoom level before touching the file system.
+
 ## 0.15.1 – 2026-11-24
 
 ### Security (CodeQL findings)

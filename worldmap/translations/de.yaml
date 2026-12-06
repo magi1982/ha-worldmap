@@ -100,3 +100,10 @@ configuration:
   log_level:
     name: Log-Level
     description: Menge der Log-Ausgaben.
+  edit_rights:
+    name: Wer darf ändern
+    description: >-
+      everyone = alle Home-Assistant-Personen, die Worldmap öffnen können, dürfen Einstellungen, Reisen und Importe ändern (wie bisher).
+      admins = nur Home-Assistant-Admins dürfen etwas ändern; alle anderen dürfen nur anschauen.
+network:
+  8098/tcp: OwnTracks (optional). Öffne den Port nur im eigenen Netz. OwnTracks nutzt einfaches HTTP, das Passwort ist im eigenen Netz lesbar.
