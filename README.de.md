@@ -31,11 +31,11 @@ auf einer schnellen, schönen Karte mit fünf Ansichten. Alles läuft im Add-on,
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-02-dashboard-postkarte.png" width="100%" alt="Dashboard &amp; Postkarte"><br><b>Dashboard &amp; Postkarte</b><br><sub>Eine Postkarte pro Reise, ein Länderpass mit Stempeln, Rekorde und Kilometer pro Jahr.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-03-fragen.png" width="100%" alt="Kluge Fragen"><br><b>Kluge Fragen</b><br><sub>«Wer war dabei?» – einmal beantwortet für alle ähnlichen Reisen. Ohne KI.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-02-dashboard.png" width="100%" alt="Dashboard"><br><b>Dashboard</b><br><sub>Kennzahlen, eine Postkarte pro Reise und wie oft um die Erde.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-03-fragen.png" width="100%" alt="Kluge Fragen"><br><b>Kluge Fragen</b><br><sub>«Wer war dabei?» – mit Vorschlag. Ähnliche Reisen bekommen eine Antwort. Ohne KI.</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-04-reiseliste.png" width="100%" alt="Reiseliste"><br><b>Reiseliste</b><br><sub>Im Excel-Stil: Name, Wann, Stationen mit Verkehrsmittel und wer dabei war.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-04-reiseliste.png" width="100%" alt="Reiseliste"><br><b>Reiseliste</b><br><sub>Im Excel-Stil: Wann, Name, Stationen, Wer, Nächte, km und Länder – mit Filtern.</sub></td>
     <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-05-reisefilm.png" width="100%" alt="Reisefilm"><br><b>Reisefilm</b><br><sub>Die Kamera fliegt von Reise zu Reise, jede Route zeichnet sich selbst – als Video speicherbar.</sub></td>
   </tr>
 </table>

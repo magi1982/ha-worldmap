@@ -31,11 +31,11 @@ fast, good-looking map with five views. Everything runs inside the add-on; no cl
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-02-dashboard-postkarte.png" width="100%" alt="Dashboard &amp; postcard"><br><b>Dashboard &amp; postcard</b><br><sub>A postcard per trip, a country passport with stamps, records and km per year.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-03-fragen.png" width="100%" alt="Smart questions"><br><b>Smart questions</b><br><sub>“Who was there?” – answered once for all similar trips. No AI needed.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-02-dashboard.png" width="100%" alt="Dashboard"><br><b>Dashboard</b><br><sub>Key figures, a postcard per trip and how often you went around the earth.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-03-fragen.png" width="100%" alt="Smart questions"><br><b>Smart questions</b><br><sub>“Who was there?” – with a suggestion. Similar trips get one answer. No AI needed.</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-04-reiseliste.png" width="100%" alt="Trip list"><br><b>Trip list</b><br><sub>Excel-style: name, when, stations with transport and who was there.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-04-reiseliste.png" width="100%" alt="Trip list"><br><b>Trip list</b><br><sub>Excel-style: when, name, stations, who, nights, km and countries – with filters.</sub></td>
     <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-05-reisefilm.png" width="100%" alt="Travel film"><br><b>Travel film</b><br><sub>The camera flies from trip to trip, every route draws itself – save it as a video.</sub></td>
   </tr>
 </table>
