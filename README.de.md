@@ -16,9 +16,9 @@
 
 <p align="center">🇬🇧 <a href="README.md">English</a> · 🇩🇪 <b>Deutsch</b></p>
 
-Worldmap ist ein Home-Assistant-Add-on, das sammelt, wo du überall warst – live von den Handys, aus Exporten der
-Google-Zeitachse und aus Reiselisten. Es erkennt Reisen, stellt ein paar kluge Fragen („Wer war dabei?“) und zeigt alles
-auf einer schnellen, schönen Karte mit fünf Ansichten. Alles läuft im Add-on, kein Cloud-Dienst nötig.
+Worldmap ist eine Home-Assistant-App, die sammelt, wo du überall warst – live von den Handys, aus Exporten der
+Google-Zeitachse und aus Reiselisten. Sie erkennt Reisen, stellt ein paar kluge Fragen („Wer war dabei?“) und zeigt alles
+auf einer schnellen, schönen Karte mit fünf Ansichten. Alles läuft in der App, kein Cloud-Dienst nötig.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-01-karte-reisen-dark.png">
@@ -45,7 +45,7 @@ auf einer schnellen, schönen Karte mit fünf Ansichten. Alles läuft im Add-on,
 | | |
 |---|---|
 | 🗺️ **Fünf Kartenansichten** | **Reisen** (wer war wo und womit, Ziele, Flugbögen, Flächen, die zu einer Form verschmelzen, geschätzte Wege mit Fähren für Reisen ohne GPS), **Spuren** (jeder Weg, gefärbt nach Verkehrsmittel, Jahr oder Person), **Orte & Tage** (wo ihr Zeit verbracht habt, Kalender mit jedem Tag), **Regionen** (Kantone, Bundesländer und Provinzen weltweit) und **Reisefilm** (die Kamera fliegt von Reise zu Reise, jede Route zeichnet sich mit Flugzeug, Zug, Auto oder Fähre, Titelkarten, Jahres-Kapitel und Zähler – auch als Video speicherbar). |
-| 🛤️ **Echte Bahn- und Strassenlinien** | Lücken zwischen GPS-Punkten werden auf das echte Bahn- und Strassennetz aus OpenStreetMap gelegt. Das Netz entsteht aus Kartenkacheln, die einmal per Kachelnummer geladen und im Add-on gespeichert werden – es werden nie Positionen gesendet, danach läuft alles offline. Reisen ohne GPS (von Hand erfasst) bekommen für Auto, Wohnmobil und Bus den **echten Weg von einem Routendienst** – OpenStreetMap (gratis) oder Google, jede Etappe einmal angefragt und gespeichert; nur Start und Ziel, auf ~2 km gerundet, verlassen das Add-on. Ohne Dienst und bei langen Lücken folgen die Linien den Hauptstrassen, Bahnlinien und Fähren eines Offline-Weltnetzes (gerade fliegen nur Flugzeuge); kurze Lücken ohne plausiblen Weg werden fein gepunktet verbunden (einstellbar: gepunktet, gerade, offen). Flüge beginnen und enden am echten Flughafen (OurAirports, offline). |
+| 🛤️ **Echte Bahn- und Strassenlinien** | Lücken zwischen GPS-Punkten werden auf das echte Bahn- und Strassennetz aus OpenStreetMap gelegt. Das Netz entsteht aus Kartenkacheln, die einmal per Kachelnummer geladen und in der App gespeichert werden – es werden nie Positionen gesendet, danach läuft alles offline. Reisen ohne GPS (von Hand erfasst) bekommen für Auto, Wohnmobil und Bus den **echten Weg von einem Routendienst** – OpenStreetMap (gratis) oder Google, jede Etappe einmal angefragt und gespeichert; nur Start und Ziel, auf ~2 km gerundet, verlassen die App. Ohne Dienst und bei langen Lücken folgen die Linien den Hauptstrassen, Bahnlinien und Fähren eines Offline-Weltnetzes (gerade fliegen nur Flugzeuge); kurze Lücken ohne plausiblen Weg werden fein gepunktet verbunden (einstellbar: gepunktet, gerade, offen). Flüge beginnen und enden am echten Flughafen (OurAirports, offline). |
 | ❓ **Kluge Fragen – ohne KI** | Ähnliche Reisen (gleiche Gegend, gleiche Art Tag, gleicher Vorschlag) kommen als **eine** Frage – eine Antwort für alle. Antworten lassen sich als **Regel** merken, dieselbe Frage kommt nie wieder. Antworten: jede Person und Gruppe, „Keine Reise (Alltag)“, „Mit Reise davor zusammenlegen“, „Einzeln fragen“. Reisen, bei denen nur das Land bekannt ist, bekommen die Frage **„Wo genau?“** – Ort, Insel oder Region eintippen. |
 | 👥 **Personen & Gruppen** | Einzelpersonen und Gruppen (Paar, Familie …) mit Farben. Oben in jeder Karte: alle, eine Person oder eine Gruppe antippen. Zuhause und Arbeit mit Umkreis; die Arbeit erscheint nur auf der Karte, wenn du es einschaltest. |
 | 📋 **Reiseliste wie in Excel** | Jede Reise hat einen **Namen** und ihre **Stationen** – Orte oder Flughäfen der Reihe nach, jede mit eigenem Verkehrsmittel (Auto, Zug, Bus, Flug, Wasserflugzeug, Schiff, Wohnmobil, Velo, zu Fuss); Länder und Verkehrsmittel ergeben sich aus den Stationen. In den Einstellungen: Filter pro Spalte, sortieren (neueste oder älteste, km, Nächte, Name, Land, Person – leere Werte zuletzt), Zellen direkt bearbeiten, Zeilen löschen, Zeilen direkt aus Excel oder Google Sheets einfügen (Strg+V). Doppelte werden erkannt. |
@@ -64,23 +64,19 @@ auf einer schnellen, schönen Karte mit fünf Ansichten. Alles läuft im Add-on,
 | 🌙 **Hell & dunkel** | Folgt dem System oder dem ☾/☀-Knopf auf der Karte; Seen, Grenzen und Küsten bleiben auch im Dunkeln sichtbar. |
 | 📊 **Sensoren** | `sensor.worldmap_km_this_year`, `sensor.worldmap_trips`, `sensor.worldmap_countries`, `sensor.worldmap_open_questions`, `sensor.worldmap_last_trip`. |
 
-| Spuren | Orte & Tage | Regionen | Reisefilm |
-|---|---|---|---|
-| ![Spuren](docs/images/spuren.jpg) | ![Orte](docs/images/orte.jpg) | ![Regionen](docs/images/regionen.jpg) | ![Reisefilm](docs/images/zeit.jpg) |
-
-| Personen & Gruppen | Fragen | Reiseliste |
+| Spuren | Orte & Tage | Regionen |
 |---|---|---|
-| ![Personen](docs/images/people.jpg) | ![Fragen](docs/images/questions.jpg) | ![Reiseliste](docs/images/trips.jpg) |
+| ![Spuren](docs/images/spuren.jpg) | ![Orte](docs/images/orte.jpg) | ![Regionen](docs/images/regionen.jpg) |
 
-| Stationen mit Flughafen und Wasserflugzeug | Reise von Hand: Flughafen per Stadt finden | Daten & Import: alle Wege |
+| Personen & Gruppen | Stationen mit Flughafen und Wasserflugzeug | Reise von Hand: Flughafen per Stadt finden |
 |---|---|---|
-| ![Stationen](docs/images/stations.jpg) | ![Reise von Hand](docs/images/wiz.jpg) | ![Daten & Import](docs/images/import.jpg) |
+| ![Personen](docs/images/people.jpg) | ![Stationen](docs/images/stations.jpg) | ![Reise von Hand](docs/images/wiz.jpg) |
 
-![Dashboard](docs/images/dashboard.jpg)
+| Daten & Import: alle Wege | Kartenstil |
+|---|---|
+| ![Daten & Import](docs/images/import.jpg) | ![Kartenstil](docs/images/style.jpg) |
 
 ![Postkarte](docs/images/postcard.jpg)
-
-![Kartenstil](docs/images/style.jpg)
 
 ## Installation
 
@@ -105,8 +101,8 @@ auf einer schnellen, schönen Karte mit fünf Ansichten. Alles läuft im Add-on,
 
 | Quelle | Automatisch? | Wie |
 |---|---|---|
-| **OwnTracks-App** (iPhone & Android) | ✅ live, ohne Cloud | Einstellungen → Daten & Import → OwnTracks: Benutzer anlegen. In den *Netzwerk*-Einstellungen des Add-ons Port `8098` eintragen. In der App: Modus *HTTP*, URL `http://<IP-von-Home-Assistant>:8098/pub`, Benutzer und Passwort. Das Handy sammelt unterwegs und schickt zu Hause. |
-| **Home-Assistant-App** | ✅ live | `person.*`-Entität mit GPS. Liefert nur, solange das Handy Home Assistant erreicht – unterwegs braucht es einen Fernzugang: Home Assistant Cloud (Nabu Casa) oder ein eigenes VPN (WireGuard-/Tailscale-Add-on) bzw. eine eigene Domain. Offline speichert die App keine Positionen. |
+| **OwnTracks-App** (iPhone & Android) | ✅ live, ohne Cloud | Einstellungen → Daten & Import → OwnTracks: Benutzer anlegen. In den *Netzwerk*-Einstellungen der App Port `8098` eintragen. In der App: Modus *HTTP*, URL `http://<IP-von-Home-Assistant>:8098/pub`, Benutzer und Passwort. Das Handy sammelt unterwegs und schickt zu Hause. |
+| **Home-Assistant-App** | ✅ live | `person.*`-Entität mit GPS. Liefert nur, solange das Handy Home Assistant erreicht – unterwegs braucht es einen Fernzugang: Home Assistant Cloud (Nabu Casa) oder ein eigenes VPN (WireGuard-/Tailscale-App) bzw. eine eigene Domain. Offline speichert die App keine Positionen. |
 | **iCloud „Wo ist?“** | ✅ | HACS-Integration *iCloud3* (braucht die Apple-ID). |
 | **Google-Maps-Zeitachse** | ⚠️ Export | Google speichert die Zeitachse nur auf dem Handy. Ab und zu exportieren (*Android: Einstellungen → Standort → Zeitachse → Exportieren*; *iPhone: Google Maps → Profil → Zeitachse → ⋯ → Exportieren*) und unter **Import** ablegen. |
 | **Reiselisten** | ⚠️ Import / Einfügen | CSV oder Excel mit Spalten wie Wann (oder Von, Bis), Ziel, Land, Wer – oder Zeilen in die Reiseliste einfügen. |
@@ -150,7 +146,7 @@ Alles lässt sich in der App (⚙️ **Einstellungen**) oder in der App-Konfigur
 - Option `edit_rights: admins`: Nur Home-Assistant-Admins dürfen in Worldmap etwas ändern.
 - Ein Health-Check prüft den Webserver. Mit eingeschaltetem *Watchdog* auf der App-Seite startet der Supervisor Worldmap neu, wenn er nicht mehr antwortet.
 - Eingabeprüfung, parametrisiertes SQL, XXE-sicheres XML, CSV-Export ohne Formel-Einschleusung, Content-Security-Policy, escapte Ausgaben.
-- CI: Tests, Ruff, Bandit, pip-audit, CodeQL, Dependabot, Home-Assistant-Add-on-Linter und ein Datenschutz-Check. Siehe [SECURITY.md](SECURITY.md).
+- CI: Tests, Ruff, Bandit, pip-audit, CodeQL, Dependabot, Home-Assistant-App-Linter und ein Datenschutz-Check. Siehe [SECURITY.md](SECURITY.md).
 
 ## Bekannte Grenzen
 

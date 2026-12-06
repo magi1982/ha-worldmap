@@ -16,9 +16,9 @@
 
 <p align="center">🇬🇧 <b>English</b> · 🇩🇪 <a href="README.de.md">Deutsch</a></p>
 
-Worldmap is a Home Assistant add-on that collects where you have been – live from your phones, from Google Timeline
+Worldmap is a Home Assistant app that collects where you have been – live from your phones, from Google Timeline
 exports and from trip lists – detects trips, asks a few smart questions ("who was there?") and shows everything on a
-fast, good-looking map with five views. Everything runs inside the add-on; no cloud service is needed.
+fast, good-looking map with five views. Everything runs inside the app; no cloud service is needed.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-01-karte-reisen-dark.png">
@@ -45,7 +45,7 @@ fast, good-looking map with five views. Everything runs inside the add-on; no cl
 | | |
 |---|---|
 | 🗺️ **Five map views** | **Trips** (who went where and how, destinations, flight arcs, areas that melt together, estimated routes with ferries for trips without GPS), **Tracks** (every route, coloured by transport, year or person), **Places & days** (where you spent time, a calendar of every day), **Regions** (states, provinces and cantons worldwide) and **Travel film** (the camera flies from trip to trip, each route draws itself with its plane, train, car or ferry, title cards, year chapters and counters – can be saved as a video). |
-| 🛤️ **Real rail and road lines** | Gaps between GPS points are map-matched onto the real rail and road network from OpenStreetMap. The network is built from map tiles that are downloaded once by tile number and kept in the add-on – no positions are ever sent, afterwards it works offline. Trips without GPS (entered by hand) get the **real way from a routing service** for car, camper and bus – OpenStreetMap (free) or Google, each leg asked once and stored; only start and end, rounded to ~2 km, leave the add-on. Without a service and for long gaps the lines follow the main roads, railways and ferries of an offline world network (only planes fly straight); short gaps without a plausible path are joined by a fine dotted line (adjustable: dotted, straight, open). Flights start and end at the real airport (OurAirports, offline). |
+| 🛤️ **Real rail and road lines** | Gaps between GPS points are map-matched onto the real rail and road network from OpenStreetMap. The network is built from map tiles that are downloaded once by tile number and kept in the app – no positions are ever sent, afterwards it works offline. Trips without GPS (entered by hand) get the **real way from a routing service** for car, camper and bus – OpenStreetMap (free) or Google, each leg asked once and stored; only start and end, rounded to ~2 km, leave the app. Without a service and for long gaps the lines follow the main roads, railways and ferries of an offline world network (only planes fly straight); short gaps without a plausible path are joined by a fine dotted line (adjustable: dotted, straight, open). Flights start and end at the real airport (OurAirports, offline). |
 | ❓ **Smart questions – no AI needed** | Similar trips (same area, same kind of day, same suggestion) are asked **once** – one answer for all. Answers can be remembered as **rules**, so the same question never comes again. Answers: every person and group, "no trip (everyday life)", "merge with the trip before", "ask one by one". Trips where only the country is known get a **"where exactly?"** question – type a town, island or region. |
 | 👥 **People & groups** | Single persons and groups (couple, family …) with colours. A bar on top of every map shows everyone, one person or one group. Home and work with radius; the workplace is hidden on the map unless you switch it on. |
 | 📋 **Excel-style trip list** | Every trip has a **name** and its **stations** – places or airports in order, each with its own transport (car, train, bus, plane, seaplane, ship, camper, bike, on foot); countries and transport come from the stations. In the settings: filter per column, sort (newest or oldest, km, nights, name, country, person – empty values last), edit cells in place, delete rows, paste rows straight from Excel or Google Sheets (Ctrl+V). Duplicates are detected. |
@@ -60,27 +60,23 @@ fast, good-looking map with five views. Everything runs inside the add-on; no cl
 | ✨ **Animated map** | Little planes in the colour of the trip fly the flight arcs, trains and cars travel trips abroad. One switch on every map, smooth 60 fps. |
 | 🎨 **Map style with versions** | Every map has its own settings (arc height, label size, circle sizes, region borders, area shape, film tempo …), plus colours, six line types and the animation: which vehicles, from which distance, how many, how fast. Change them with the 🎨 button right on the map or on the settings page, where your own map is the live preview. Every save is a version you can go back to. |
 | 🌍 **Earth map, game looks and 3 presets** | Besides the plain light and dark maps there is **Earth**: a drawn landscape with forests, mountains with snow, deserts and ice (ready-made picture tiles – Home Assistant only serves them). Places and flights can keep the classic look or become **⭐ stars**, **💎 crystals** (flights as comets) or **🏅 medals** with the number of visits – flights get an aircraft with its shadow. Save any combination in **Preset 1–3** (rename them as you like), switch with one tap on the map, and mark one with ★ to open the map with it. |
-| 👪 **For every user** | Every Home Assistant user sees Worldmap in the sidebar (also in the Companion app ☰ menu) – no admin rights needed and no other rights in Home Assistant. Inside Worldmap everyone can do everything: see all trips and places of all tracked persons, edit, import, export and change the app's settings. Managing the add-on itself stays admin only. |
+| 👪 **For every user** | Every Home Assistant user sees Worldmap in the sidebar (also in the Companion app ☰ menu) – no admin rights needed and no other rights in Home Assistant. Inside Worldmap everyone can do everything: see all trips and places of all tracked persons, edit, import, export and change the app's settings. Managing the app itself stays admin only. |
 | 🌙 **Light & dark mode** | Follows the system or the ☾/☀ button on the map; lakes, borders and coasts stay visible in the dark. |
 | 📊 **Sensors** | `sensor.worldmap_km_this_year`, `sensor.worldmap_trips`, `sensor.worldmap_countries`, `sensor.worldmap_open_questions`, `sensor.worldmap_last_trip`. |
 
-| Tracks | Places & days | Regions | Travel film |
-|---|---|---|---|
-| ![Tracks](docs/images/spuren.jpg) | ![Places](docs/images/orte.jpg) | ![Regions](docs/images/regionen.jpg) | ![Travel film](docs/images/zeit.jpg) |
-
-| People & groups | Questions | Trip list |
+| Tracks | Places & days | Regions |
 |---|---|---|
-| ![People](docs/images/people.jpg) | ![Questions](docs/images/questions.jpg) | ![Trip list](docs/images/trips.jpg) |
+| ![Tracks](docs/images/spuren.jpg) | ![Places](docs/images/orte.jpg) | ![Regions](docs/images/regionen.jpg) |
 
-| Stations with airport and seaplane | Trip by hand: find an airport by town | Data & import: every way in |
+| People & groups | Stations with airport and seaplane | Trip by hand: find an airport by town |
 |---|---|---|
-| ![Stations](docs/images/stations.jpg) | ![Trip by hand](docs/images/wiz.jpg) | ![Data & import](docs/images/import.jpg) |
+| ![People](docs/images/people.jpg) | ![Stations](docs/images/stations.jpg) | ![Trip by hand](docs/images/wiz.jpg) |
 
-![Dashboard](docs/images/dashboard.jpg)
+| Data & import: every way in | Map style |
+|---|---|
+| ![Data & import](docs/images/import.jpg) | ![Map style](docs/images/style.jpg) |
 
 ![Postcard](docs/images/postcard.jpg)
-
-![Map style](docs/images/style.jpg)
 
 ## Installation
 
@@ -105,8 +101,8 @@ fast, good-looking map with five views. Everything runs inside the add-on; no cl
 
 | Source | Automatic? | How |
 |---|---|---|
-| **OwnTracks app** (iPhone & Android) | ✅ live, no cloud | Settings → Data & import → OwnTracks: create a user. In the add-on's *Network* settings enter port `8098`. In the app: mode *HTTP*, URL `http://<home-assistant-ip>:8098/pub`, user and password. Positions are buffered on the phone and sent when it is back home. |
-| **Home Assistant Companion App** | ✅ live | `person.*` entity with GPS. Only delivers while the phone can reach Home Assistant – on the road that needs remote access: Home Assistant Cloud (Nabu Casa) or your own VPN (WireGuard/Tailscale add-on) or domain. It does not keep positions while offline. |
+| **OwnTracks app** (iPhone & Android) | ✅ live, no cloud | Settings → Data & import → OwnTracks: create a user. In the app's *Network* settings enter port `8098`. In the app: mode *HTTP*, URL `http://<home-assistant-ip>:8098/pub`, user and password. Positions are buffered on the phone and sent when it is back home. |
+| **Home Assistant Companion App** | ✅ live | `person.*` entity with GPS. Only delivers while the phone can reach Home Assistant – on the road that needs remote access: Home Assistant Cloud (Nabu Casa) or your own VPN (WireGuard/Tailscale app) or domain. It does not keep positions while offline. |
 | **iCloud "Find My"** | ✅ | HACS integration *iCloud3* (needs your Apple ID). |
 | **Google Maps Timeline** | ⚠️ export | Google keeps the timeline only on the phone. Export it now and then (*Android: Settings → Location → Timeline → Export*; *iPhone: Google Maps → profile → Timeline → ⋯ → Export*) and drop the file into **Import**. |
 | **Trip lists** | ⚠️ import / paste | CSV or Excel with columns like When (or From, To), Destination, Country, Who – or paste rows into the trip list. |
@@ -150,7 +146,7 @@ Everything can be set in the app (⚙️ **Settings**) or in the app configurati
 - Option `edit_rights: admins`: only Home Assistant administrators may change things in Worldmap.
 - A health check watches the web server. With *Watchdog* switched on in the app page, the Supervisor restarts Worldmap when it stops answering.
 - Input validation, parameterised SQL, XXE-safe XML, CSV-injection-safe export, Content-Security-Policy, escaped output.
-- CI: tests, Ruff, Bandit, pip-audit, CodeQL, Dependabot, Home Assistant add-on linter and a privacy guard. See [SECURITY.md](SECURITY.md).
+- CI: tests, Ruff, Bandit, pip-audit, CodeQL, Dependabot, Home Assistant app linter and a privacy guard. See [SECURITY.md](SECURITY.md).
 
 ## Known limits
 
