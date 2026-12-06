@@ -1,4 +1,5 @@
 """Suggest who was on a trip and phrase a short question with all the context."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -48,9 +49,17 @@ def options(persons: list[str], extra: list[str]) -> list[str]:
     return out
 
 
-def suggest(present: set[str], tracked: set[str], at_home: set[str], overlap: float,
-            holidays: bool, weekend: bool, hints: set[str], extra: list[str],
-            keyword_map: dict[str, str]) -> Suggestion:
+def suggest(
+    present: set[str],
+    tracked: set[str],
+    at_home: set[str],
+    overlap: float,
+    holidays: bool,
+    weekend: bool,
+    hints: set[str],
+    extra: list[str],
+    keyword_map: dict[str, str],
+) -> Suggestion:
     text = " ".join(sorted(hints)).lower()
     for kw, who in (keyword_map or {}).items():
         if kw and kw.lower() in text:
@@ -61,8 +70,7 @@ def suggest(present: set[str], tracked: set[str], at_home: set[str], overlap: fl
         if holidays and group_family:
             return Suggestion(group_family, "mittel", "alle gleichzeitig unterwegs, Schulferien")
         if group_couple and not holidays:
-            return Suggestion(group_couple, "tief" if weekend else "mittel",
-                              "alle gleichzeitig unterwegs" + (", Wochenende" if weekend else ""))
+            return Suggestion(group_couple, "tief" if weekend else "mittel", "alle gleichzeitig unterwegs" + (", Wochenende" if weekend else ""))
         if group_family:
             return Suggestion(group_family, "mittel", "alle gleichzeitig unterwegs")
     if len(present) == 1:
@@ -85,8 +93,7 @@ def fmt_range(start: str, end: str) -> str:
 
 def question_text(trip: dict, sug: Suggestion, holidays: bool, present: set[str]) -> str:
     n = trip.get("nights") or 0
-    parts = [fmt_range(trip["start_date"], trip["end_date"]),
-             "Tagesausflug" if n == 0 else f"{n} Nacht" if n == 1 else f"{n} Nächte"]
+    parts = [fmt_range(trip["start_date"], trip["end_date"]), "Tagesausflug" if n == 0 else f"{n} Nacht" if n == 1 else f"{n} Nächte"]
     place = trip.get("destination") or "unbekannter Ort"
     if trip.get("country"):
         place += f", {trip['country']}"

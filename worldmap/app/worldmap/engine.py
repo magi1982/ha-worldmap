@@ -1,4 +1,5 @@
 """Orchestration: rebuild trips, ask questions, poll HA, notify, publish sensors."""
+
 from __future__ import annotations
 
 import json
@@ -51,8 +52,7 @@ class Engine:
                 spots.setdefault((d0 + timedelta(days=k)).isoformat(), []).append((t["lat"], t["lon"]))
 
         def keep(p):
-            return any(haversine_km(la, lo, p["lat"], p["lon"]) < 150
-                       for la, lo in spots.get(local_date(p["ts"], tz), ()))
+            return any(haversine_km(la, lo, p["lat"], p["lon"]) < 150 for la, lo in spots.get(local_date(p["ts"], tz), ()))
 
         out = drop_spikes(pts, keep)
         if len(out) != len(pts):
@@ -139,16 +139,17 @@ class Engine:
                     if all_auto(match):  # confirmed by you, but its places were only guessed: add the stations
                         st = gps_stations(c)
                         if len(st) >= 2:
-                            self.db.upsert_trip({"legs": json.dumps(st, ensure_ascii=False), **keep_point(match),
-                                                 "country": match["country"], "transport": match["transport"]}, match["id"])
+                            self.db.upsert_trip(
+                                {"legs": json.dumps(st, ensure_ascii=False), **keep_point(match), "country": match["country"], "transport": match["transport"]},
+                                match["id"],
+                            )
                             updated += 1
                     continue
                 if not match and c.nights == 0 and c.max_km < self.s.min_day_trip_km:
                     continue  # a short day out is not a trip
                 if match and (match.get("source") or "auto") != "auto":
                     # entered by hand or imported (e.g. a trip list): the user's data wins, GPS only fills gaps
-                    fill = {k: v for k, v in (("lat", c.lat), ("lon", c.lon), ("max_km", round(c.max_km, 1)))
-                            if match.get(k) in (None, "")}
+                    fill = {k: v for k, v in (("lat", c.lat), ("lon", c.lon), ("max_km", round(c.max_km, 1))) if match.get(k) in (None, "")}
                     if all_auto(match):  # only places we guessed ourselves: the recording knows better
                         st = gps_stations(c)
                         if len(st) >= 2:
@@ -165,18 +166,26 @@ class Engine:
                 city = places.major(c.lat, c.lon, radius_km=15)  # a known city reads better than a suburb
                 if city and c.max_km >= 150 and not name.startswith("bei "):
                     name = city
-                at_home = {p for p in labels - present
-                           if all(presence.get((p, d)) == "home" for d in self._days(c.start, c.end))}
+                at_home = {p for p in labels - present if all(presence.get((p, d)) == "home" for d in self._days(c.start, c.end))}
                 overlap = trips.overlap_share(c, *sorted(present)[:2]) if len(present) >= 2 else 0.0
                 hol = questions.in_holidays(c.start, c.end, holidays)
-                sug = questions.suggest(present, labels, at_home, overlap, hol,
-                                        questions.is_weekend_trip(c.start, c.end), c.hints,
-                                        self.s.who_options, self.s.hint_keywords)
+                sug = questions.suggest(
+                    present, labels, at_home, overlap, hol, questions.is_weekend_trip(c.start, c.end), c.hints, self.s.who_options, self.s.hint_keywords
+                )
                 data = {
-                    "start_date": c.start, "end_date": c.end, "destination": name, "country": country,
-                    "who": sug.who, "confidence": sug.confidence, "nights": c.nights,
-                    "max_km": round(c.max_km, 1), "lat": c.lat, "lon": c.lon,
-                    "reason": sug.reason, "source": "auto", "status": "trip",
+                    "start_date": c.start,
+                    "end_date": c.end,
+                    "destination": name,
+                    "country": country,
+                    "who": sug.who,
+                    "confidence": sug.confidence,
+                    "nights": c.nights,
+                    "max_km": round(c.max_km, 1),
+                    "lat": c.lat,
+                    "lon": c.lon,
+                    "reason": sug.reason,
+                    "source": "auto",
+                    "status": "trip",
                 }
                 rule = asking.rule_for(rules, c.lat, c.lon, c.start, c.end)
                 if rule:  # learned from an earlier answer
@@ -248,19 +257,22 @@ class Engine:
             return
         st = self.stats()
         year = str(datetime.now().year)
-        self.ha.set_sensor("sensor.worldmap_km_this_year", st["km_per_year"].get(year, 0),
-                           {"unit_of_measurement": "km", "friendly_name": "Worldmap km this year", "icon": "mdi:map-marker-distance"})
+        self.ha.set_sensor(
+            "sensor.worldmap_km_this_year",
+            st["km_per_year"].get(year, 0),
+            {"unit_of_measurement": "km", "friendly_name": "Worldmap km this year", "icon": "mdi:map-marker-distance"},
+        )
         self.ha.set_sensor("sensor.worldmap_trips", st["trips"], {"friendly_name": "Worldmap trips", "icon": "mdi:airplane"})
-        self.ha.set_sensor("sensor.worldmap_open_questions", st["open_questions"],
-                           {"friendly_name": "Worldmap open questions", "icon": "mdi:help-circle"})
-        last = self.db.query("SELECT destination, country, start_date, end_date, who FROM trips"
-                             " ORDER BY end_date DESC LIMIT 1")
+        self.ha.set_sensor("sensor.worldmap_open_questions", st["open_questions"], {"friendly_name": "Worldmap open questions", "icon": "mdi:help-circle"})
+        last = self.db.query("SELECT destination, country, start_date, end_date, who FROM trips ORDER BY end_date DESC LIMIT 1")
         if last:
             t = last[0]
-            self.ha.set_sensor("sensor.worldmap_last_trip", t["destination"][:250] or "–",
-                               {"friendly_name": "Worldmap last trip", "icon": "mdi:map-marker-radius", **t})
-        self.ha.set_sensor("sensor.worldmap_countries", len(st["countries"]),
-                           {"friendly_name": "Worldmap countries", "icon": "mdi:earth", "countries": st["countries"]})
+            self.ha.set_sensor(
+                "sensor.worldmap_last_trip", t["destination"][:250] or "–", {"friendly_name": "Worldmap last trip", "icon": "mdi:map-marker-radius", **t}
+            )
+        self.ha.set_sensor(
+            "sensor.worldmap_countries", len(st["countries"]), {"friendly_name": "Worldmap countries", "icon": "mdi:earth", "countries": st["countries"]}
+        )
 
     # --------------------------------------------------------------- tracks
     def tracks(self, tolerance: float) -> dict:
@@ -281,8 +293,7 @@ class Engine:
                 seg = segs.get((p["person"], prev["ts"], p["ts"]))
                 if seg:
                     cur.extend(seg["geometry"][1:])
-                elif (routing.classify_gap(prev, p) is None
-                      and haversine_km(prev["lat"], prev["lon"], p["lat"], p["lon"]) > routing.MIN_GAP_KM):
+                elif routing.classify_gap(prev, p) is None and haversine_km(prev["lat"], prev["lon"], p["lat"], p["lon"]) > routing.MIN_GAP_KM:
                     self._flush(lines, key, cur, tolerance)
                     cur = []
                 cur.append([p["lat"], p["lon"]])
@@ -293,8 +304,7 @@ class Engine:
             prev = p
         if prev:
             self._flush(lines, key, cur, tolerance)
-        flights = [{"person": s["person"], "year": local_date(s["t0"], tz)[:4], "line": s["geometry"]}
-                   for s in segs.values() if s["mode"] == "flight"]
+        flights = [{"person": s["person"], "year": local_date(s["t0"], tz)[:4], "line": s["geometry"]} for s in segs.values() if s["mode"] == "flight"]
         out = {"version": self.version, "lines": dict(lines), "flights": flights}
         if len(self._track_cache) > 8:
             self._track_cache.clear()
@@ -378,10 +388,14 @@ class Engine:
             n = routing.fill_gaps(self.db, self.matcher, budget_s=budget_s, progress=prog)
         finally:
             src = getattr(self.matcher, "source", None)
-            self.route_progress = {"running": False, "todo": max(0, prog.get("todo", 0) - n),
-                                   "segments": prog.get("done_total", 0) + n, "ts": int(time.time()),
-                                   "paused_s": max(0, int(getattr(src, "pause_until", 0) - time.monotonic())) if src else 0,
-                                   "error": getattr(src, "last_error", "") if src else ""}
+            self.route_progress = {
+                "running": False,
+                "todo": max(0, prog.get("todo", 0) - n),
+                "segments": prog.get("done_total", 0) + n,
+                "ts": int(time.time()),
+                "paused_s": max(0, int(getattr(src, "pause_until", 0) - time.monotonic())) if src else 0,
+                "error": getattr(src, "last_error", "") if src else "",
+            }
         st = dict(self.matcher.stats)
         if n or st != getattr(self, "_route_log", None):  # only when something changed
             log.info("routing: %d new segments %s", n, st)

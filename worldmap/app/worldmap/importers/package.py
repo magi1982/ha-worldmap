@@ -17,14 +17,33 @@ milliseconds or ISO text.
 
 ``person_index`` points into ``persons`` (-1 = nobody, e.g. photos). Trips are validated again when they are stored.
 """
+
 from __future__ import annotations
 
 from ..settings import LABEL_RE
 from ..timeparse import parse_ts
 
 MAX_TRIPS = 20_000
-TRIP_KEYS = ("start_date", "end_date", "destination", "country", "who", "confidence", "nights", "max_km", "transport",
-             "note", "source", "lat", "lon", "radius_km", "reason", "date_prec", "legs", "when")
+TRIP_KEYS = (
+    "start_date",
+    "end_date",
+    "destination",
+    "country",
+    "who",
+    "confidence",
+    "nights",
+    "max_km",
+    "transport",
+    "note",
+    "source",
+    "lat",
+    "lon",
+    "radius_km",
+    "reason",
+    "date_prec",
+    "legs",
+    "when",
+)
 
 
 def _ts(v) -> int | None:
@@ -51,9 +70,9 @@ def parse(obj):
     groups = []
     for g in obj.get("groups") or []:
         if isinstance(g, dict) and LABEL_RE.match(str(g.get("name", "")).strip()):
-            groups.append({"name": str(g["name"]).strip(),
-                           "members": [m for m in g.get("members") or [] if m in persons],
-                           "extra": max(0, min(20, int(g.get("extra") or 0)))})
+            groups.append(
+                {"name": str(g["name"]).strip(), "members": [m for m in g.get("members") or [] if m in persons], "extra": max(0, min(20, int(g.get("extra") or 0)))}
+            )
     trips = []
     for t in (obj.get("trips") or [])[:MAX_TRIPS]:
         if isinstance(t, dict) and (t.get("start_date") or t.get("when")) and t.get("destination"):

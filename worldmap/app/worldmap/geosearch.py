@@ -3,6 +3,7 @@
 Only the search word typed by the user is sent – never positions or trips. Results are checked and trimmed
 before they reach the app. Without network the built-in offline list still works.
 """
+
 from __future__ import annotations
 
 import json
@@ -42,9 +43,15 @@ def _ok(lat, lon) -> bool:
 def _item(name, country, lat, lon, radius, source) -> dict | None:
     if not _ok(lat, lon) or not str(name or "").strip():
         return None
-    return {"name": str(name).strip()[:80], "country": str(country or "").strip()[:60],
-            "lat": round(float(lat), 5), "lon": round(float(lon), 5), "kind": "online",
-            "radius_km": radius, "source": source}
+    return {
+        "name": str(name).strip()[:80],
+        "country": str(country or "").strip()[:60],
+        "lat": round(float(lat), 5),
+        "lon": round(float(lon), 5),
+        "kind": "online",
+        "radius_km": radius,
+        "source": source,
+    }
 
 
 API_HOSTS = ("nominatim.openstreetmap.org", "places.googleapis.com")
@@ -67,7 +74,8 @@ def nominatim(q: str, lang: str = "de") -> list:
             time.sleep(wait)
         _last[0] = time.monotonic()
     url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(
-        {"q": q, "format": "jsonv2", "limit": 6, "addressdetails": 1, "accept-language": lang})
+        {"q": q, "format": "jsonv2", "limit": 6, "addressdetails": 1, "accept-language": lang}
+    )
     out = []
     for r in _get(url, {}) or []:
         a = r.get("address") or {}
@@ -82,19 +90,29 @@ def nominatim(q: str, lang: str = "de") -> list:
 def google(q: str, key: str, lang: str = "de") -> list:
     """Google Places API (New) text search with the user's own key."""
     body = json.dumps({"textQuery": q, "languageCode": lang, "pageSize": 6}).encode()
-    res = _get("https://places.googleapis.com/v1/places:searchText",
-               {"Content-Type": "application/json", "X-Goog-Api-Key": key,
-                "X-Goog-FieldMask": "places.displayName,places.location,places.viewport,places.addressComponents"},
-               body)
+    res = _get(
+        "https://places.googleapis.com/v1/places:searchText",
+        {
+            "Content-Type": "application/json",
+            "X-Goog-Api-Key": key,
+            "X-Goog-FieldMask": "places.displayName,places.location,places.viewport,places.addressComponents",
+        },
+        body,
+    )
     out = []
     for p in (res or {}).get("places", []):
         loc = p.get("location") or {}
         vp = p.get("viewport") or {}
         lo_, hi_ = vp.get("low") or {}, vp.get("high") or {}
         country = next((c.get("longText") for c in p.get("addressComponents") or [] if "country" in (c.get("types") or [])), "")
-        it = _item((p.get("displayName") or {}).get("text"), country, loc.get("latitude"), loc.get("longitude"),
-                   _radius(lo_.get("latitude"), hi_.get("latitude"), lo_.get("longitude"), hi_.get("longitude")),
-                   "Google Maps")
+        it = _item(
+            (p.get("displayName") or {}).get("text"),
+            country,
+            loc.get("latitude"),
+            loc.get("longitude"),
+            _radius(lo_.get("latitude"), hi_.get("latitude"), lo_.get("longitude"), hi_.get("longitude")),
+            "Google Maps",
+        )
         if it:
             out.append(it)
     return out
@@ -145,8 +163,7 @@ def parse_gmaps(url: str) -> dict | None:
     pm = _PLACE.search(url)
     if pm:
         name = urllib.parse.unquote_plus(pm.group(1)).split(",")[0]
-    return _item(name or f"{float(m.group(1)):.4f}, {float(m.group(2)):.4f}", "", m.group(1), m.group(2), None,
-                 "Google-Maps-Link")
+    return _item(name or f"{float(m.group(1)):.4f}, {float(m.group(2)):.4f}", "", m.group(1), m.group(2), None, "Google-Maps-Link")
 
 
 # short links that may be followed: the request goes to one of these fixed addresses, never to what was typed

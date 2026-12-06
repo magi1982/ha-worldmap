@@ -3,6 +3,7 @@
 Works for iCloud exports, exiftool dumps (``-csv``), Google My Maps tables,
 Strava/Garmin CSVs and hand-made lists. Column names in English and German.
 """
+
 from __future__ import annotations
 
 import csv
@@ -21,8 +22,26 @@ LATREF = ("gpslatituderef",)
 LONREF = ("gpslongituderef",)
 PAIR = ("gpsposition", "coordinates", "coordinate", "coords", "koordinaten", "location", "position", "latlng", "geo")
 TIME = (
-    "aufnahmeutc", "datetimeoriginal", "gpsdatetime", "gpszeitutc", "aufnahmelokal", "aufnahme", "createdate", "creationdate", "timestamp", "datetime", "datumzeit",
-    "date", "datum", "starttime", "start", "begin", "time", "zeit", "recorded", "createdat",
+    "aufnahmeutc",
+    "datetimeoriginal",
+    "gpsdatetime",
+    "gpszeitutc",
+    "aufnahmelokal",
+    "aufnahme",
+    "createdate",
+    "creationdate",
+    "timestamp",
+    "datetime",
+    "datumzeit",
+    "date",
+    "datum",
+    "starttime",
+    "start",
+    "begin",
+    "time",
+    "zeit",
+    "recorded",
+    "createdat",
 )
 TIME_ONLY = ("time", "zeit", "uhrzeit")
 DATE_ONLY = ("date", "datum")
@@ -144,7 +163,7 @@ def parse_rows(rows: list, tz: str):
     row_tz = "UTC" if "utc" in time_name or time_name == "gpsdatetime" else tz
 
     def gen():
-        for row in rows[hi + 1:]:
+        for row in rows[hi + 1 :]:
             if m["pair"] is not None:
                 raw = str(_cell(row, m["pair"]) or "")
                 parts = re.split(r"\s*[,;]\s*(?=[+-]?\d)", raw.replace("geo:", ""), maxsplit=1)

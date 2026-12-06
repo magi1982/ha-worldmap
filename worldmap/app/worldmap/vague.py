@@ -4,6 +4,7 @@
 "nights": 7}``. A month or a year is stored as a representative stay in its middle (mid-month / mid-year) so the map,
 the film, sorting and statistics keep working; ``date_prec`` tells the screens to show only "Juli 2009" or "2009".
 """
+
 from __future__ import annotations
 
 import calendar
@@ -14,18 +15,54 @@ PRECISIONS = ("day", "month", "year")
 MIN_YEAR, MAX_YEAR = 1900, 2100
 
 MONTHS = {
-    "jan": 1, "januar": 1, "january": 1, "jänner": 1, "janvier": 1,
-    "feb": 2, "februar": 2, "february": 2, "février": 2,
-    "mär": 3, "mar": 3, "märz": 3, "maerz": 3, "march": 3, "mars": 3,
-    "apr": 4, "april": 4, "avril": 4,
-    "mai": 5, "may": 5,
-    "jun": 6, "juni": 6, "june": 6, "juin": 6,
-    "jul": 7, "juli": 7, "july": 7, "juillet": 7,
-    "aug": 8, "august": 8, "août": 8,
-    "sep": 9, "sept": 9, "september": 9, "septembre": 9,
-    "okt": 10, "oct": 10, "oktober": 10, "october": 10, "octobre": 10,
-    "nov": 11, "november": 11, "novembre": 11,
-    "dez": 12, "dec": 12, "dezember": 12, "december": 12, "décembre": 12,
+    "jan": 1,
+    "januar": 1,
+    "january": 1,
+    "jänner": 1,
+    "janvier": 1,
+    "feb": 2,
+    "februar": 2,
+    "february": 2,
+    "février": 2,
+    "mär": 3,
+    "mar": 3,
+    "märz": 3,
+    "maerz": 3,
+    "march": 3,
+    "mars": 3,
+    "apr": 4,
+    "april": 4,
+    "avril": 4,
+    "mai": 5,
+    "may": 5,
+    "jun": 6,
+    "juni": 6,
+    "june": 6,
+    "juin": 6,
+    "jul": 7,
+    "juli": 7,
+    "july": 7,
+    "juillet": 7,
+    "aug": 8,
+    "august": 8,
+    "août": 8,
+    "sep": 9,
+    "sept": 9,
+    "september": 9,
+    "septembre": 9,
+    "okt": 10,
+    "oct": 10,
+    "oktober": 10,
+    "october": 10,
+    "octobre": 10,
+    "nov": 11,
+    "november": 11,
+    "novembre": 11,
+    "dez": 12,
+    "dec": 12,
+    "dezember": 12,
+    "december": 12,
+    "décembre": 12,
 }
 _DASH = r"\s*(?:–|—|-|bis|to|au)\s*"
 _FUZZY = re.compile(r"^(?:ca\.?|circa|etwa|ungefähr|um|~)\s*", re.I)
@@ -63,8 +100,7 @@ def _centre(first: date, last: date, nights: int) -> tuple[date, date]:
 
 
 def _out(start: date, end: date, prec: str) -> dict:
-    return {"start_date": start.isoformat(), "end_date": end.isoformat(), "date_prec": prec,
-            "nights": (end - start).days}
+    return {"start_date": start.isoformat(), "end_date": end.isoformat(), "date_prec": prec, "nights": (end - start).days}
 
 
 def parse(text: str, nights: int | None = None) -> dict:
@@ -140,8 +176,7 @@ def label(start: str, end: str, prec: str) -> str:
     if prec == "year":
         return str(a.year)
     if prec == "month":
-        names = ("", "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober",
-                 "November", "Dezember")
+        names = ("", "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember")
         if (a.year, a.month) == (b.year, b.month):
             return f"{names[a.month]} {a.year}"
         if a.year == b.year:

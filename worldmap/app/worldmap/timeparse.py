@@ -1,4 +1,5 @@
 """Tolerant timestamp parsing for the many formats found in exports."""
+
 from __future__ import annotations
 
 import re
@@ -20,9 +21,9 @@ def parse_ts(value, tz: str = "UTC") -> int | None:
         return int(dt.timestamp())
     if isinstance(value, (int, float)):
         v = float(value)
-        if v > 1e14:      # microseconds
+        if v > 1e14:  # microseconds
             v /= 1e6
-        elif v > 1e11:    # milliseconds
+        elif v > 1e11:  # milliseconds
             v /= 1e3
         return int(v) if 0 < v < 4e9 else None
     s = str(value).strip()

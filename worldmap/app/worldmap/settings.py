@@ -1,4 +1,5 @@
 """Add-on options (written by the Supervisor to /data/options.json)."""
+
 from __future__ import annotations
 
 import json
@@ -15,36 +16,37 @@ LABEL_RE = re.compile(r"^[\w .+\-äöüÄÖÜéèàç]{1,40}$")
 
 @dataclass
 class Settings:
-    persons: list = field(default_factory=list)          # [{entity, label, camera_models}]
+    persons: list = field(default_factory=list)  # [{entity, label, camera_models}]
     who_options: list = field(default_factory=lambda: ["Paar", "Familie"])
-    groups: list = field(default_factory=list)            # [{name, members: [labels], extra, color}]
-    hint_keywords: dict = field(default_factory=dict)    # {"keyword": "who option"}
+    groups: list = field(default_factory=list)  # [{name, members: [labels], extra, color}]
+    hint_keywords: dict = field(default_factory=dict)  # {"keyword": "who option"}
     home_zone: str = "zone.home"
     home_lat: float | None = None
     home_lon: float | None = None
-    home_radius_m: int = 0                                # 0 = radius of the home zone
-    work_lat: float | None = None                         # empty = detect the workplace automatically
+    home_radius_m: int = 0  # 0 = radius of the home zone
+    work_lat: float | None = None  # empty = detect the workplace automatically
     work_lon: float | None = None
     work_radius_m: int = 300
-    show_work: bool = False                               # show the workplace on the map
-    home_airport: str = ""                                # IATA code; empty = the airport most flights start from
+    show_work: bool = False  # show the workplace on the map
+    home_airport: str = ""  # IATA code; empty = the airport most flights start from
     timezone: str = "Europe/Zurich"
     min_trip_km: float = 30.0
-    min_day_trip_km: float = 100.0                        # a day without a night away counts from this distance
-    routine_days: int = 20                                # places visited on this many days are not trips (0 = off)
+    min_day_trip_km: float = 100.0  # a day without a night away counts from this distance
+    routine_days: int = 20  # places visited on this many days are not trips (0 = off)
     poll_interval_min: int = 5
     history_days_on_start: int = 10
-    routing: str = "tiles"                                # tiles | off
-    route_service: str = "osm"                            # offline | osm | google – real roads for trips without GPS
-    place_search: str = "osm"                             # offline | osm | google – where "add a trip" looks up places
-    google_maps_api_key: str = ""                         # for place_search / route_service: google
-    owntracks: list = field(default_factory=list)         # [{user, password, label}] – local live source
+    routing: str = "tiles"  # tiles | off
+    route_service: str = "osm"  # offline | osm | google – real roads for trips without GPS
+    place_search: str = "osm"  # offline | osm | google – where "add a trip" looks up places
+    google_maps_api_key: str = ""  # for place_search / route_service: google
+    owntracks: list = field(default_factory=list)  # [{user, password, label}] – local live source
     notify_service: str = ""
-    notify_mode: str = "weekly"                           # off | instant | daily | weekly
+    notify_mode: str = "weekly"  # off | instant | daily | weekly
     ask_below: str = "hoch"
     school_holidays: list = field(default_factory=list)
     max_upload_mb: int = 200
     log_level: str = "info"
+    edit_rights: str = "everyone"  # 0.18: everyone | admins – who may change things
 
     @property
     def labels(self) -> list[str]:
@@ -71,11 +73,14 @@ def from_dict(raw: dict) -> Settings:
         if hasattr(s, k) and v is not None:
             setattr(s, k, v)
     s.persons = [
-        {"entity": str(x.get("entity", "")), "label": str(x.get("label", "")).strip(),
-         "camera_models": str(x.get("camera_models") or ""),
-         "color": str(x.get("color") or "") if COLOR_RE.match(str(x.get("color") or "")) else ""}
-        for x in _list(s.persons) if isinstance(x, dict) and LABEL_RE.match(str(x.get("label", "")).strip())
-        and (not x.get("entity") or ENTITY_RE.match(str(x.get("entity", ""))))
+        {
+            "entity": str(x.get("entity", "")),
+            "label": str(x.get("label", "")).strip(),
+            "camera_models": str(x.get("camera_models") or ""),
+            "color": str(x.get("color") or "") if COLOR_RE.match(str(x.get("color") or "")) else "",
+        }
+        for x in _list(s.persons)
+        if isinstance(x, dict) and LABEL_RE.match(str(x.get("label", "")).strip()) and (not x.get("entity") or ENTITY_RE.match(str(x.get("entity", ""))))
     ][:10]
     s.who_options = [str(o).strip() for o in _list(s.who_options) if LABEL_RE.match(str(o).strip())]
     labels = set(s.labels)
@@ -86,9 +91,14 @@ def from_dict(raw: dict) -> Settings:
         members = g.get("members") or []
         if isinstance(members, str):  # HA options UI: "Alex, Sam"
             members = [m.strip() for m in members.split(",")]
-        groups.append({"name": str(g["name"]).strip(), "members": [m for m in members if m in labels],
-                       "extra": max(0, min(20, int(g.get("extra") or 0))),
-                       "color": str(g.get("color") or "") if COLOR_RE.match(str(g.get("color") or "")) else ""})
+        groups.append(
+            {
+                "name": str(g["name"]).strip(),
+                "members": [m for m in members if m in labels],
+                "extra": max(0, min(20, int(g.get("extra") or 0))),
+                "color": str(g.get("color") or "") if COLOR_RE.match(str(g.get("color") or "")) else "",
+            }
+        )
     if groups:
         s.groups = groups[:20]
         s.who_options = [g["name"] for g in s.groups]
@@ -106,8 +116,8 @@ def from_dict(raw: dict) -> Settings:
     s.hint_keywords = kws
     s.owntracks = [
         {"user": str(o.get("user", "")), "password": str(o.get("password", "")), "label": str(o.get("label", "")).strip()}
-        for o in _list(s.owntracks) if isinstance(o, dict) and USER_RE.match(str(o.get("user", "")))
-        and len(str(o.get("password", ""))) >= 8 and LABEL_RE.match(str(o.get("label", "")).strip())
+        for o in _list(s.owntracks)
+        if isinstance(o, dict) and USER_RE.match(str(o.get("user", ""))) and len(str(o.get("password", ""))) >= 8 and LABEL_RE.match(str(o.get("label", "")).strip())
     ][:10]
     s.school_holidays = [str(x) for x in _list(s.school_holidays)]
     s.min_trip_km = max(1.0, float(s.min_trip_km))
@@ -141,4 +151,6 @@ def from_dict(raw: dict) -> Settings:
         s.routing = "tiles"
     if s.notify_mode not in ("off", "instant", "daily", "weekly"):
         s.notify_mode = "weekly"
+    if s.edit_rights not in ("everyone", "admins"):
+        s.edit_rights = "everyone"
     return s

@@ -6,6 +6,7 @@ does not need to be reachable from the internet – no Nabu Casa, no open port.
 
 Only ``POST`` with HTTP Basic auth of a configured user is accepted; nothing else is served.
 """
+
 from __future__ import annotations
 
 import base64
@@ -43,9 +44,9 @@ def parse(body: bytes, label: str) -> list[tuple]:
     return rows
 
 
-LOCK_AFTER = 10          # wrong passwords from one address …
-LOCK_WINDOW_S = 600     # … within 10 minutes …
-LOCK_FOR_S = 900        # … lock that address out for 15 minutes
+LOCK_AFTER = 10  # wrong passwords from one address …
+LOCK_WINDOW_S = 600  # … within 10 minutes …
+LOCK_FOR_S = 900  # … lock that address out for 15 minutes
 
 
 class Guard:

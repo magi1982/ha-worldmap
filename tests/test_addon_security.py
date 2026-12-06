@@ -26,11 +26,11 @@ def test_owntracks_locks_out_password_guessing():
         g.fail("192.168.1.50", now=1000)
     assert not g.locked("192.168.1.50", now=1000)
     g.fail("192.168.1.50", now=1001)
-    assert g.locked("192.168.1.50", now=1002)                  # locked …
-    assert not g.locked("192.168.1.51", now=1002)              # … only that address
+    assert g.locked("192.168.1.50", now=1002)  # locked …
+    assert not g.locked("192.168.1.51", now=1002)  # … only that address
     assert not g.locked("192.168.1.50", now=1002 + LOCK_FOR_S)  # and only for a while
     g2 = Guard()
-    for i in range(LOCK_AFTER * 2):                            # slow guessing spread over hours is not a burst
+    for i in range(LOCK_AFTER * 2):  # slow guessing spread over hours is not a burst
         g2.fail("10.0.0.9", now=i * 700)
     assert not g2.locked("10.0.0.9", now=LOCK_AFTER * 2 * 700)
 
@@ -39,8 +39,7 @@ def test_servers_close_stalled_connections():
     from worldmap import owntracks, server
 
     assert 0 < owntracks.make_handler(None).timeout <= 60
-    for k in ("Permissions-Policy", "Cross-Origin-Opener-Policy", "Cross-Origin-Resource-Policy",
-              "X-Content-Type-Options", "Content-Security-Policy"):
+    for k in ("Permissions-Policy", "Cross-Origin-Opener-Policy", "Cross-Origin-Resource-Policy", "X-Content-Type-Options", "Content-Security-Policy"):
         assert k in server.SECURITY_HEADERS
     assert "frame-ancestors 'self'" in server.SECURITY_HEADERS["Content-Security-Policy"]
 
@@ -72,16 +71,21 @@ def test_google_links_are_only_followed_over_https(monkeypatch):
     class Opener:
         def open(self, req, timeout=None):
             seen.append(req.full_url)
-            return FakeResp("http://www.google.com/maps/place/x")   # a hop down to plain http
+            return FakeResp("http://www.google.com/maps/place/x")  # a hop down to plain http
 
     monkeypatch.setattr(urllib.request, "build_opener", lambda *a: Opener())
     assert geosearch.resolve_gmaps("http://maps.app.goo.gl/abcd") is None
-    assert seen == ["https://maps.app.goo.gl/abcd"]                   # rebuilt as https before the request
+    assert seen == ["https://maps.app.goo.gl/abcd"]  # rebuilt as https before the request
     seen.clear()
-    for bad in ("https://maps.app.goo.gl/abcd/../x", "https://user:pw" + "@evil.example/abcd",
-                "https://evil.example/maps.app.goo.gl/abcd", "https://maps.app.goo.gl/a%2Fb", "https://www.google.com/maps"):
+    for bad in (
+        "https://maps.app.goo.gl/abcd/../x",
+        "https://user:pw" + "@evil.example/abcd",
+        "https://evil.example/maps.app.goo.gl/abcd",
+        "https://maps.app.goo.gl/a%2Fb",
+        "https://www.google.com/maps",
+    ):
         assert geosearch.resolve_gmaps(bad) is None
-    assert seen == []                                                   # nothing else is ever requested
+    assert seen == []  # nothing else is ever requested
 
 
 def test_google_short_link_reads_the_place_from_where_it_points(monkeypatch):
@@ -93,8 +97,7 @@ def test_google_short_link_reads_the_place_from_where_it_points(monkeypatch):
     class Opener:
         def open(self, req, timeout=None):
             assert req.full_url == "https://maps.app.goo.gl/AbC123"
-            raise urllib.error.HTTPError(req.full_url, 302, "Found",
-                                         {"Location": "https://www.google.com/maps/place/Testort/@46.95,7.44,15z"}, None)
+            raise urllib.error.HTTPError(req.full_url, 302, "Found", {"Location": "https://www.google.com/maps/place/Testort/@46.95,7.44,15z"}, None)
 
     monkeypatch.setattr(urllib.request, "build_opener", lambda *a: Opener())
     hit = geosearch.resolve_gmaps("https://maps.app.goo.gl/AbC123?g_st=ic")

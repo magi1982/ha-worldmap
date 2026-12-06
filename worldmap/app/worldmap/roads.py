@@ -7,6 +7,7 @@ requested, no coordinates of the user leave the house; tiles are cached on disk 
 ``route`` returns a path [[lat, lon], ...], "none" when there is no plausible road path (an island without a bridge,
 data missing), or None when tiles could not be loaded right now (try again later).
 """
+
 from __future__ import annotations
 
 import math
@@ -17,10 +18,10 @@ from .netmatch import KX, KY, Graph, tiles_for_bbox
 LONG_Z = 7
 # motorway, trunk, primary – the long-distance network
 LONG_WEIGHTS = {"0": 0.75, "1": 0.85, "2": 1.0}
-LONG_SNAP_M = 45_000     # how far a destination may be from the main network
-LONG_STITCH_M = 400      # tile seams at zoom 7 are coarse
+LONG_SNAP_M = 45_000  # how far a destination may be from the main network
+LONG_STITCH_M = 400  # tile seams at zoom 7 are coarse
 MAX_LONG_TILES = 120
-SHORT_KM = 30            # below this the detailed zoom-12 network is used
+SHORT_KM = 30  # below this the detailed zoom-12 network is used
 
 
 class RoadRouter:

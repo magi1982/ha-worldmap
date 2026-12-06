@@ -97,8 +97,9 @@ def test_detours_are_rejected():
 
 
 def test_fill_gaps_uses_matcher(db, network):
-    db.add_points([(0, 47.001, 8.0, "Alex", "t", None, "in train"), (1800, 47.049, 8.2, "Alex", "t", None, "in train"),
-                   (2400, 47.0491, 8.2001, "Alex", "t", None, None)])
+    db.add_points(
+        [(0, 47.001, 8.0, "Alex", "t", None, "in train"), (1800, 47.049, 8.2, "Alex", "t", None, "in train"), (2400, 47.0491, 8.2001, "Alex", "t", None, None)]
+    )
     n = routing.fill_gaps(db, N.Matcher(network))
     segs = db.segments()
     assert n == 1 and segs[0]["mode"] == "rail" and len(segs[0]["geometry"]) > 10
@@ -157,6 +158,7 @@ def test_tile_server_backoff(tmp_path, monkeypatch):
     import urllib.error
 
     from worldmap import netmatch
+
     src = netmatch.OpenFreeMapTiles(str(tmp_path), min_interval=0)
     src._url, src._url_t = "https://tiles.example/{z}/{x}/{y}.pbf", 9e18
     calls = []
@@ -164,6 +166,7 @@ def test_tile_server_backoff(tmp_path, monkeypatch):
     def boom(req, timeout=0):
         calls.append(1)
         raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {}, None)
+
     monkeypatch.setattr(netmatch.urllib.request, "urlopen", boom)
     assert src.lines(1, 2) is None and src.pause_until > 0 and "429" in src.last_error
     assert src.lines(1, 3) is None and len(calls) == 1  # paused: no second request
@@ -174,6 +177,7 @@ def test_forbidden_means_long_growing_pauses_and_a_real_user_agent(tmp_path, mon
     import urllib.error
 
     from worldmap import __version__, netmatch
+
     src = netmatch.OpenFreeMapTiles(str(tmp_path), min_interval=0)
     src._url, src._url_t = "https://tiles.example/{z}/{x}/{y}.pbf", 9e18
     seen = []
@@ -181,6 +185,7 @@ def test_forbidden_means_long_growing_pauses_and_a_real_user_agent(tmp_path, mon
     def no(req, timeout=0):
         seen.append(req.get_header("User-agent"))
         raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
+
     monkeypatch.setattr(netmatch.urllib.request, "urlopen", no)
     pauses = []
     for _ in range(4):
@@ -202,6 +207,7 @@ def test_fill_gaps_stops_while_the_map_server_pauses(db):
 
         def paused(self):
             return 600.0
+
     pts = []
     for i in range(50):  # 49 rail gaps of ~15 km
         pts.append((i * 1800, 47.0 + i * 0.13, 8.0, "Alex", "t", None, "in train"))
@@ -214,6 +220,7 @@ def test_version_matches_the_addon():
     from pathlib import Path
 
     from worldmap import __version__
+
     cfg = (Path(__file__).resolve().parents[1] / "worldmap" / "config.yaml").read_text(encoding="utf-8")
     assert re.search(r'^version: "([^"]+)"', cfg, re.M).group(1) == __version__
 
@@ -222,5 +229,6 @@ def test_every_user_sees_worldmap():
     from pathlib import Path
 
     import yaml
+
     cfg = yaml.safe_load((Path(__file__).resolve().parents[1] / "worldmap" / "config.yaml").read_text(encoding="utf-8"))
     assert cfg["panel_admin"] is False and cfg["ingress"] is True

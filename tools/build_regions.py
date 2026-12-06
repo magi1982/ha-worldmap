@@ -6,6 +6,7 @@ Natural Earth is public domain. Output format:
 {"countries": {A3: name}, "regions": [[id, name, A3, lat, lon, [ring, ...]], ...]}
 Each ring is delta-encoded lon/lat at 1e3 (≈100 m), simplified with Douglas–Peucker.
 """
+
 import json
 import sys
 from pathlib import Path
@@ -51,8 +52,7 @@ def encode(ring):
 
 
 def main(a1, a0):
-    names = {f["properties"]["ADM0_A3"]: f["properties"].get("NAME_DE") or f["properties"]["NAME"]
-             for f in json.load(open(a0, encoding="utf-8"))["features"]}
+    names = {f["properties"]["ADM0_A3"]: f["properties"].get("NAME_DE") or f["properties"]["NAME"] for f in json.load(open(a0, encoding="utf-8"))["features"]}
     regions, countries = [], {}
     for i, f in enumerate(json.load(open(a1, encoding="utf-8"))["features"], 1):
         p, g = f["properties"], f["geometry"]
@@ -75,8 +75,7 @@ def main(a1, a0):
         countries[a3] = names.get(a3) or p.get("admin") or a3
         name = p.get("name_de") or p.get("name") or "?"
         regions.append([i, name, a3, round(p.get("latitude") or 0, 3), round(p.get("longitude") or 0, 3), rings])
-    OUT.write_text(json.dumps({"countries": countries, "regions": regions}, ensure_ascii=False,
-                              separators=(",", ":")), encoding="utf-8")
+    OUT.write_text(json.dumps({"countries": countries, "regions": regions}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(len(regions), "regions", OUT.stat().st_size // 1024, "KB")
 
 

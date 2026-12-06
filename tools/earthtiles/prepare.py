@@ -7,6 +7,7 @@ Writes two files next to this script (not part of the add-on):
   welt.json – a lighter copy for the world view (fewer points, only big lakes and rivers)
 Only public geography is used – no trips, places or other personal data.
 """
+
 import json
 from pathlib import Path
 

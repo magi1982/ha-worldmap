@@ -29,13 +29,49 @@ const D=__DATA__;
 """
 
 TRIPS = [
-    {"id": 0, "name": "Testinsel <b>x</b>", "a": "2021-07-03", "b": "2021-07-10", "y": 2021, "n": 7, "w": "Paar",
-     "c": "Spanien", "m": ["fly", "ferry"], "km": 4000, "k": {"fly": 3800, "ferry": 200}, "p": [28.1, -16.6],
-     "st": [[28.1, -16.6, "Testinsel"], [28.1, -17.2, "Nachbarinsel"]]},
-    {"id": 1, "name": "Bergdorf", "a": "2021-02-13", "b": "2021-02-20", "y": 2021, "n": 7, "w": "Alex",
-     "c": "Schweiz", "m": ["road"], "km": 300, "k": {"road": 300}, "p": [46.6, 9.6]},
-    {"id": 2, "name": "Rundreise", "a": "2023-09-02", "b": "2023-09-16", "y": 2023, "n": 14, "w": "Sam",
-     "c": "Italien", "m": ["road", "rail"], "km": 2500, "k": {"road": 2100, "rail": 400}, "p": [43.8, 11.3]},
+    {
+        "id": 0,
+        "name": "Testinsel <b>x</b>",
+        "a": "2021-07-03",
+        "b": "2021-07-10",
+        "y": 2021,
+        "n": 7,
+        "w": "Paar",
+        "c": "Spanien",
+        "m": ["fly", "ferry"],
+        "km": 4000,
+        "k": {"fly": 3800, "ferry": 200},
+        "p": [28.1, -16.6],
+        "st": [[28.1, -16.6, "Testinsel"], [28.1, -17.2, "Nachbarinsel"]],
+    },
+    {
+        "id": 1,
+        "name": "Bergdorf",
+        "a": "2021-02-13",
+        "b": "2021-02-20",
+        "y": 2021,
+        "n": 7,
+        "w": "Alex",
+        "c": "Schweiz",
+        "m": ["road"],
+        "km": 300,
+        "k": {"road": 300},
+        "p": [46.6, 9.6],
+    },
+    {
+        "id": 2,
+        "name": "Rundreise",
+        "a": "2023-09-02",
+        "b": "2023-09-16",
+        "y": 2023,
+        "n": 14,
+        "w": "Sam",
+        "c": "Italien",
+        "m": ["road", "rail"],
+        "km": 2500,
+        "k": {"road": 2100, "rail": 400},
+        "p": [43.8, 11.3],
+    },
 ]
 
 
@@ -99,7 +135,7 @@ def test_postcard_front_and_back():
     assert "Grüsse aus Testinsel &lt;b&gt;x&lt;/b&gt;!" in b
     assert "Flug 3’800 km" in b or "Flug 3'800 km" in b or "Flug 3800 km" in b.replace("’", "")
     assert "Testinsel → Nachbarinsel" in b and "Dabei: Paar" in b
-    assert "~ September 2023" in r["vague"]                     # a trip known only by month says so
+    assert "~ September 2023" in r["vague"]  # a trip known only by month says so
     assert [x["n"] for x in r["st"]] == ["Testinsel", "Nachbarinsel"] and r["one"][0]["n"] == "Bergdorf"
     assert r["short"] == "3 JUL 2021"
     assert r["order"] == ["kpi", "postcard"] and r["kiosk"] == "postcard"

@@ -1,4 +1,5 @@
 """Minimal Home Assistant Core API client (through the Supervisor proxy)."""
+
 from __future__ import annotations
 
 import json
@@ -56,8 +57,7 @@ class HomeAssistant:
             return []
         return data[0] if data else []
 
-    def notify(self, service: str, title: str, message: str, url: str | None = None,
-               actions: list[dict] | None = None) -> bool:
+    def notify(self, service: str, title: str, message: str, url: str | None = None, actions: list[dict] | None = None) -> bool:
         if not SERVICE_RE.match(service):
             raise ValueError(f"invalid notify service: {service!r}")
         domain, name = service.split(".", 1)
@@ -79,8 +79,7 @@ class HomeAssistant:
 
     def persistent(self, title: str, message: str, notification_id: str = "worldmap") -> None:
         try:
-            self._req("POST", "/services/persistent_notification/create",
-                      {"title": title[:120], "message": message[:4000], "notification_id": notification_id})
+            self._req("POST", "/services/persistent_notification/create", {"title": title[:120], "message": message[:4000], "notification_id": notification_id})
         except OSError as exc:
             log.warning("persistent notification failed: %s", exc)
 
@@ -124,12 +123,14 @@ def list_trackers(ha: HomeAssistant) -> list[dict]:
         if not ENTITY_RE.match(eid) or eid.startswith("zone."):
             continue
         a = st.get("attributes") or {}
-        out.append({
-            "entity": eid,
-            "name": str(a.get("friendly_name") or eid)[:80],
-            "has_gps": a.get("latitude") is not None,
-            "last_updated": st.get("last_updated"),
-        })
+        out.append(
+            {
+                "entity": eid,
+                "name": str(a.get("friendly_name") or eid)[:80],
+                "has_gps": a.get("latitude") is not None,
+                "last_updated": st.get("last_updated"),
+            }
+        )
     return sorted(out, key=lambda e: (not e["has_gps"], e["entity"]))
 
 

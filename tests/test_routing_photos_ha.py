@@ -10,10 +10,10 @@ from worldmap.ha import HomeAssistant, Supervisor, list_trackers, position_from_
 
 def test_classify_gap():
     a = {"ts": 0, "lat": 47.0, "lon": 8.0}
-    assert routing.classify_gap(a, {"ts": 3600, "lat": 47.001, "lon": 8.0}) is None          # tiny
-    assert routing.classify_gap(a, {"ts": 3600, "lat": 46.5, "lon": 7.6}) == "road"          # ~60 km/h
-    assert routing.classify_gap(a, {"ts": 7200, "lat": 41.9, "lon": 12.5}) == "flight"       # Rome in 2 h
-    assert routing.classify_gap(a, {"ts": 3 * 86400, "lat": 46.5, "lon": 7.6}) is None       # data gap
+    assert routing.classify_gap(a, {"ts": 3600, "lat": 47.001, "lon": 8.0}) is None  # tiny
+    assert routing.classify_gap(a, {"ts": 3600, "lat": 46.5, "lon": 7.6}) == "road"  # ~60 km/h
+    assert routing.classify_gap(a, {"ts": 7200, "lat": 41.9, "lon": 12.5}) == "flight"  # Rome in 2 h
+    assert routing.classify_gap(a, {"ts": 3 * 86400, "lat": 46.5, "lon": 7.6}) is None  # data gap
 
 
 def test_great_circle_endpoints():
@@ -52,8 +52,12 @@ class FakeCore(BaseHTTPRequestHandler):
     def do_GET(self):
         FakeCore.calls.append(("GET", self.path, self.headers.get("Authorization")))
         if self.path == "/api/states":
-            return self._reply([{"entity_id": "person.alex", "attributes": {"latitude": 1, "longitude": 2, "friendly_name": "Alex"}},
-                                {"entity_id": "light.kitchen", "attributes": {}}])
+            return self._reply(
+                [
+                    {"entity_id": "person.alex", "attributes": {"latitude": 1, "longitude": 2, "friendly_name": "Alex"}},
+                    {"entity_id": "light.kitchen", "attributes": {}},
+                ]
+            )
         if self.path.startswith("/api/states/"):
             return self._reply({"attributes": {"latitude": 47.0, "longitude": 8.0}, "last_updated": "2025-07-01T10:00:00+00:00"})
         if self.path == "/addons/self/info":

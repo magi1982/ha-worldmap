@@ -3,6 +3,7 @@
 Used to draw the likely way of a trip without GPS: by car along motorways and main roads, by train along railways,
 with ferries where the way crosses the sea. Nothing is downloaded; data/network.json.gz ships with the add-on.
 """
+
 from __future__ import annotations
 
 import gzip
@@ -21,12 +22,12 @@ WEIGHTS = {
     "road": {"0": 0.62, "1": 0.8, "2": 1.0, "f": 1.6, "t": 0.8},
     "rail": {"a": 1.0, "t": 0.9, "f": 1.7, "0": 2.6, "1": 3.0, "2": 3.4},
 }
-STITCH_KM = 6.0      # loose ends closer than this are joined (simplified data: junctions, borders)
-DENSE_KM = 2.0       # roads get a point at least this often, so a loose end finds the road it meets
+STITCH_KM = 6.0  # loose ends closer than this are joined (simplified data: junctions, borders)
+DENSE_KM = 2.0  # roads get a point at least this often, so a loose end finds the road it meets
 # longer than this × the straight way (+ km): the coarse network lacks a road there (trains go around more)
 MAX_DETOUR = {"road": 2.0, "rail": 2.2}  # mountains (Alps) need up to ~1.9×: below that the way is real
 DETOUR_KM = 20.0
-SNAP_KM = 25.0       # start / destination may be this far from the network (else: the land grid decides)
+SNAP_KM = 25.0  # start / destination may be this far from the network (else: the land grid decides)
 _lock = threading.Lock()
 
 
@@ -205,8 +206,7 @@ def route(kind: str, a: tuple, b: tuple) -> list | None:
     straight = math.hypot((a[0] - b[0]) * KY, (a[1] - b[1]) * KX * math.cos(math.radians((a[0] + b[0]) / 2)))
     pad = max(1.0, 0.35 * max(abs(a[0] - b[0]), abs(a[1] - b[1])))
     box = (min(a[0], b[0]) - pad, min(a[1], b[1]) - pad * 1.3, max(a[0], b[0]) + pad, max(a[1], b[1]) + pad * 1.3)
-    sel = [(code, c) for code, c, bb in lines
-           if bb[2] >= box[0] and bb[0] <= box[2] and bb[3] >= box[1] and bb[1] <= box[3]]
+    sel = [(code, c) for code, c, bb in lines if bb[2] >= box[0] and bb[0] <= box[2] and bb[3] >= box[1] and bb[1] <= box[3]]
     if not sel:
         return None
     with _lock:

@@ -5,14 +5,14 @@ The main roads, ferries and railways of the world, simplified (~1 km), used offl
 trips without GPS. Format: {"road": [[code, lat, lon, lat, lon, ...], ...], "rail": [...]}
 road codes: "0" motorway/major highway, "1" secondary highway, "2" road, "f" ferry, "t" tunnel link; rail: "a".
 """
+
 import gzip
 import json
 import sys
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[1] / "worldmap/app/worldmap/data/network.json.gz"
-ROAD = {"Major Highway": "0", "Beltway": "0", "Secondary Highway": "1", "Road": "2", "Bypass": "2",
-        "Ferry Route": "f", "Ferry, seasonal": "f"}
+ROAD = {"Major Highway": "0", "Beltway": "0", "Secondary Highway": "1", "Road": "2", "Bypass": "2", "Ferry Route": "f", "Ferry, seasonal": "f"}
 
 
 def simplify(pts, tol):
@@ -27,7 +27,7 @@ def simplify(pts, tol):
         ax, ay = pts[a]
         bx, by = pts[b]
         dx, dy = bx - ax, by - ay
-        n = (dx * dx + dy * dy) ** .5 or 1e-12
+        n = (dx * dx + dy * dy) ** 0.5 or 1e-12
         best, bi = 0.0, -1
         for i in range(a + 1, b):
             d = abs(dy * (pts[i][0] - ax) - dx * (pts[i][1] - ay)) / n

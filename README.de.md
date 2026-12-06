@@ -116,7 +116,7 @@ auf einer schnellen, schönen Karte mit fünf Ansichten. Alles läuft im Add-on,
 
 ## Einstellungen
 
-Alles lässt sich in der App (⚙️ **Einstellungen**) oder in der Add-on-Konfiguration einstellen; jede Option hat eine Beschreibung.
+Alles lässt sich in der App (⚙️ **Einstellungen**) oder in der App-Konfiguration einstellen; jede Option hat eine Beschreibung.
 
 | Option | Standard | Bedeutung |
 |---|---|---|
@@ -138,14 +138,24 @@ Alles lässt sich in der App (⚙️ **Einstellungen**) oder in der Add-on-Konfi
 | `hint_keywords` | – | `Wort=Antwort` – wird vorgeschlagen, wenn ein Datei- oder Ordnername das Wort enthält |
 | `routing` | `tiles` | `tiles` = Bahn-/Strassennetz aus OpenStreetMap-Kacheln (nach dem ersten Laden lokal); `off` |
 | `notify_service` / `notify_mode` | – / `weekly` | z. B. `notify.mobile_app_handy`; `off`, `instant`, `daily`, `weekly` |
+| `edit_rights` | `everyone` | wer Einstellungen, Reisen und Importe ändern darf: `everyone` oder `admins` (nur Home-Assistant-Admins; alle anderen dürfen nur anschauen) |
 
 ## Datenschutz & Sicherheit
 
-- Der Standortverlauf bleibt im Ordner `/data` des Add-ons (Teil deiner Home-Assistant-Backups). Nichts wird hochgeladen.
-  Geladen werden nur OpenStreetMap-Kacheln per Kachelnummer (einmal, danach gespeichert).
+- Der Standortverlauf bleibt im Ordner `/data` der App (Teil deiner Home-Assistant-Backups). Nichts wird hochgeladen.
+  Geladen werden nur OpenStreetMap-Kacheln per Kachelnummer (einmal, danach gespeichert). Kacheln und Zwischenspeicher
+  sind nicht im Backup; vor einem Backup schreibt Worldmap die Datenbank in eine vollständige Datei.
 - Die Oberfläche ist nur über Home Assistant Ingress erreichbar. Der optionale OwnTracks-Port nimmt nur angemeldete `POST`s an.
+  OwnTracks nutzt einfaches HTTP: Im eigenen Netz ist das Passwort lesbar. Öffne Port 8098 nur im eigenen Netz.
+- Option `edit_rights: admins`: Nur Home-Assistant-Admins dürfen in Worldmap etwas ändern.
+- Ein Health-Check prüft den Webserver. Mit eingeschaltetem *Watchdog* auf der App-Seite startet der Supervisor Worldmap neu, wenn er nicht mehr antwortet.
 - Eingabeprüfung, parametrisiertes SQL, XXE-sicheres XML, CSV-Export ohne Formel-Einschleusung, Content-Security-Policy, escapte Ausgaben.
 - CI: Tests, Ruff, Bandit, pip-audit, CodeQL, Dependabot, Home-Assistant-Add-on-Linter und ein Datenschutz-Check. Siehe [SECURITY.md](SECURITY.md).
+
+## Bekannte Grenzen
+
+- Die Sensoren `sensor.worldmap_*` schreibt die App. Sie haben keine eindeutige ID. Darum kannst du sie in Home Assistant nicht umbenennen und keinem Bereich zuordnen. Nach einem Neustart von Home Assistant fehlen sie ein paar Minuten, bis Worldmap sie wieder schreibt.
+- Apple «Wichtige Orte» lässt sich nicht lesen (kein Export, keine Schnittstelle).
 
 ## Entfernen
 

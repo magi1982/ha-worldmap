@@ -71,9 +71,22 @@ def test_only_ingress_ip_allowed(engine):
 
 def test_trip_crud_and_validation(server):
     url, eng = server
-    st, raw, _ = call(url + "/api/trips", "POST", {"start_date": "2011-10-01", "end_date": "2011-10-08",
-                                                    "destination": "Korsika", "who": "Paar", "confidence": "bestätigt",
-                                                    "lat": 42.15, "lon": 9.1, "radius_km": 60, "approx": True, "source": "manual"})
+    st, raw, _ = call(
+        url + "/api/trips",
+        "POST",
+        {
+            "start_date": "2011-10-01",
+            "end_date": "2011-10-08",
+            "destination": "Korsika",
+            "who": "Paar",
+            "confidence": "bestätigt",
+            "lat": 42.15,
+            "lon": 9.1,
+            "radius_km": 60,
+            "approx": True,
+            "source": "manual",
+        },
+    )
     assert st == 201
     t = js(raw)
     assert (t["nights"], t["locked"], t["approx"], t["radius_km"]) == (7, 1, 1, 60)
@@ -96,7 +109,7 @@ def test_trip_crud_and_validation(server):
     for code in ("XQZ", "ZR", "<a>"):
         assert call(url + f"/api/trips/{t['id']}", "PATCH", {"ap_to": code})[0] == 400, code
     assert js(call(url + "/api/airports?code=nbo")[1])["code"] == "NBO"
-    assert js(call(url + "/api/places?q=Kenia")[1])[0]["kind"] == "country"   # countries can be picked by hand
+    assert js(call(url + "/api/places?q=Kenia")[1])[0]["kind"] == "country"  # countries can be picked by hand
     assert call(url + "/api/trips", "POST", b"{}", ctype="text/plain")[0] == 400  # CSRF guard
     assert call(url + "/api/trips/9999", "PATCH", {"note": "x"})[0] == 404
     assert call(url + f"/api/trips/{t['id']}", "DELETE")[0] == 200
@@ -139,7 +152,7 @@ def test_upload_limit(server):
 
 def test_export_csv_neutralises_formulas(server):
     url, eng = server
-    eng.db.upsert_trip({"start_date": "2020-01-01", "end_date": "2020-01-02", "destination": "=HYPERLINK(\"http://evil\")"})
+    eng.db.upsert_trip({"start_date": "2020-01-01", "end_date": "2020-01-02", "destination": '=HYPERLINK("http://evil")'})
     st, raw, h = call(url + "/api/export.csv")
     assert st == 200 and "attachment" in h["Content-Disposition"]
     assert "'=HYPERLINK" in raw.decode("utf-8-sig")
@@ -161,18 +174,27 @@ def test_places_config_tracks_stats(server):
 
 
 def test_validators():
-    ok = validate_connectors({"persons": [{"entity": "person.alex", "label": "Alex"}, {"entity": "", "label": "Sam"}],
-                              "owntracks": [{"user": "alex", "password": "secret-123", "label": "Alex"}],
-                              "notify_service": "notify.mobile_app_x", "school_holidays": ["2025-07-05..2025-08-10"],
-                              "unknown_key": "ignored"})
+    ok = validate_connectors(
+        {
+            "persons": [{"entity": "person.alex", "label": "Alex"}, {"entity": "", "label": "Sam"}],
+            "owntracks": [{"user": "alex", "password": "secret-123", "label": "Alex"}],
+            "notify_service": "notify.mobile_app_x",
+            "school_holidays": ["2025-07-05..2025-08-10"],
+            "unknown_key": "ignored",
+        }
+    )
     assert validate_connectors({"route_service": "google"}) == {"route_service": "google"}
     assert "unknown_key" not in ok and ok["owntracks"][0]["user"] == "alex" and "entity" not in ok["persons"][1]
-    for bad in ({"persons": [{"entity": "light.x", "label": "A"}]},
-                {"persons": [{"entity": "person.a", "label": "<b>"}]},
-                {"owntracks": [{"user": "Alex Smith", "password": "secret-123", "label": "Alex"}]},
-                {"owntracks": [{"user": "alex", "password": "short", "label": "Alex"}]},
-                {"notify_service": "shell_command.x"}, {"routing": "maybe"}, {"route_service": "http://evil"},
-                {"school_holidays": ["July"]}):
+    for bad in (
+        {"persons": [{"entity": "light.x", "label": "A"}]},
+        {"persons": [{"entity": "person.a", "label": "<b>"}]},
+        {"owntracks": [{"user": "Alex Smith", "password": "secret-123", "label": "Alex"}]},
+        {"owntracks": [{"user": "alex", "password": "short", "label": "Alex"}]},
+        {"notify_service": "shell_command.x"},
+        {"routing": "maybe"},
+        {"route_service": "http://evil"},
+        {"school_holidays": ["July"]},
+    ):
         with pytest.raises(ValueError):
             validate_connectors(bad)
     with pytest.raises(ValueError):
@@ -183,8 +205,11 @@ def test_validators():
 def test_settings_endpoints(server):
     url, eng = server
     # trip list pasted from Excel: duplicates are recognised
-    rows = [["Von", "Bis", "Ziel", "Land", "Wer"], ["01.08.2019", "10.08.2019", "Korsika", "Frankreich", "Paar"],
-            ["01.08.2019", "10.08.2019", "Korsika", "Frankreich", "Paar"]]
+    rows = [
+        ["Von", "Bis", "Ziel", "Land", "Wer"],
+        ["01.08.2019", "10.08.2019", "Korsika", "Frankreich", "Paar"],
+        ["01.08.2019", "10.08.2019", "Korsika", "Frankreich", "Paar"],
+    ]
     st, raw, _ = call(url + "/api/trips/bulk", "POST", {"rows": rows})
     r = js(raw)
     assert st == 200 and r["trips_created"] == 1 and r["duplicates_in_file"] == 1
@@ -206,35 +231,70 @@ def test_settings_endpoints(server):
     assert call(url + "/api/sync/photos", "POST", {})[0] == 404
     con = js(call(url + "/api/connectors")[1])
     assert con["route_service"] == "offline" and con["google_key"] is False and "google_maps_api_key" not in con
-    assert call(url + "/api/sync/roads", "POST", {})[0] in (202, 409)   # "Routen neu berechnen"
+    assert call(url + "/api/sync/roads", "POST", {})[0] in (202, 409)  # "Routen neu berechnen"
 
 
 def test_validate_groups_home_work():
-    ok = validate_connectors({"persons": [{"label": "Alex", "color": "#112233"}, {"label": "Sam"}],
-                              "groups": [{"name": "Paar", "members": ["Alex", "Sam"], "extra": 30, "color": "#00FF00"}],
-                              "home_lat": "47.1", "home_lon": 8.2, "home_radius_m": 99999, "work_lat": None,
-                              "work_radius_m": 10, "show_work": True, "home_airport": " zrh"})
+    ok = validate_connectors(
+        {
+            "persons": [{"label": "Alex", "color": "#112233"}, {"label": "Sam"}],
+            "groups": [{"name": "Paar", "members": ["Alex", "Sam"], "extra": 30, "color": "#00FF00"}],
+            "home_lat": "47.1",
+            "home_lon": 8.2,
+            "home_radius_m": 99999,
+            "work_lat": None,
+            "work_radius_m": 10,
+            "show_work": True,
+            "home_airport": " zrh",
+        }
+    )
     assert ok["home_airport"] == "ZRH"
     assert ok["groups"] == [{"name": "Paar", "members": "Alex, Sam", "extra": 20, "color": "#00FF00"}]
     assert ok["who_options"] == ["Paar"] and ok["persons"][0]["color"] == "#112233"
     assert ok["home_lat"] == 47.1 and ok["home_radius_m"] == 5000 and ok["work_lat"] is None and ok["work_radius_m"] == 50
     assert ok["show_work"] is True
-    for bad in ({"groups": [{"name": "<x>"}]}, {"groups": [{"name": "A", "members": ["<b>"]}]},
-                {"groups": [{"name": "A", "color": "red"}]}, {"home_lat": 91}, {"work_lon": "x"}, {"home_airport": "ZRH1"}, {"home_airport": "<a>"},
-                {"persons": [{"label": "Alex"}], "groups": [{"name": "Alex"}]}):
+    for bad in (
+        {"groups": [{"name": "<x>"}]},
+        {"groups": [{"name": "A", "members": ["<b>"]}]},
+        {"groups": [{"name": "A", "color": "red"}]},
+        {"home_lat": 91},
+        {"work_lon": "x"},
+        {"home_airport": "ZRH1"},
+        {"home_airport": "<a>"},
+        {"persons": [{"label": "Alex"}], "groups": [{"name": "Alex"}]},
+    ):
         with pytest.raises(ValueError):
             validate_connectors(bad)
 
 
 def test_worldmap_package_roundtrip(server, tmp_path, monkeypatch):
     url, eng = server
-    pkg = {"worldmap": 1, "persons": ["Alex", "Sam"], "groups": [{"name": "Grossfamilie", "members": ["Alex", "Nobody"], "extra": 2}],
-           "trips": [{"start_date": "2024-07-13", "end_date": "2024-07-20", "destination": "Sample Bay", "who": "Grossfamilie",
-                      "country": "Kroatien", "transport": "Flug · Auto", "lat": 42.6, "lon": 18.1},
-                     {"start_date": "2024-07-13", "end_date": "2024-07-20", "destination": "Sample Bay", "who": "Grossfamilie"},
-                     {"destination": "no date"}],
-           "points": [[1720850000, 47.0, 8.0, 0, "google", "IN_TRAIN"], [1720853600, 47.1, 8.1, 1, "google", None],
-                      [1720857200, 999, 8.1, 0], ["bad"], [1720860000, 47.2, 8.2, 7]]}
+    pkg = {
+        "worldmap": 1,
+        "persons": ["Alex", "Sam"],
+        "groups": [{"name": "Grossfamilie", "members": ["Alex", "Nobody"], "extra": 2}],
+        "trips": [
+            {
+                "start_date": "2024-07-13",
+                "end_date": "2024-07-20",
+                "destination": "Sample Bay",
+                "who": "Grossfamilie",
+                "country": "Kroatien",
+                "transport": "Flug · Auto",
+                "lat": 42.6,
+                "lon": 18.1,
+            },
+            {"start_date": "2024-07-13", "end_date": "2024-07-20", "destination": "Sample Bay", "who": "Grossfamilie"},
+            {"destination": "no date"},
+        ],
+        "points": [
+            [1720850000, 47.0, 8.0, 0, "google", "IN_TRAIN"],
+            [1720853600, 47.1, 8.1, 1, "google", None],
+            [1720857200, 999, 8.1, 0],
+            ["bad"],
+            [1720860000, 47.2, 8.2, 7],
+        ],
+    }
     body = gzip.compress(json.dumps(pkg).encode())
     st, raw, _ = call(url + "/api/import?dry_run=1", "POST", body, "application/octet-stream", {"X-Filename": "x.worldmap.json.gz"})
     r = js(raw)
@@ -253,6 +313,7 @@ def test_worldmap_package_roundtrip(server, tmp_path, monkeypatch):
 
 def test_gzip_bomb_is_refused(monkeypatch):
     from worldmap import importers
+
     monkeypatch.setattr(importers, "MAX_UNZIPPED", 1000)
     with pytest.raises(importers.UserImportError):
         importers.detect_and_parse(gzip.compress(b" " * 5000), "x.gz")
@@ -278,8 +339,16 @@ def test_earth_tiles_only_numbers_reach_the_disk(server):
     assert st == 200 and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP" and h["Content-Type"] == "image/webp"
     assert "immutable" in h["Cache-Control"] and h["X-Content-Type-Options"] == "nosniff"
     assert call(url + "/tiles/earth/5/31/31.webp")[0] == 200  # the whole world exists down to zoom 5
-    for bad in ("/tiles/earth/1/2/0.webp", "/tiles/earth/0/0/0.png", "/tiles/earth/99/0/0.webp", "/tiles/earth/13/0/0.webp",
-                "/tiles/earth/../../server.py", "/tiles/earth/0/0/..%2F..%2Fserver.webp", "/tiles/earth/-1/0/0.webp", "/tiles/earth/9/0/0.webp"):
+    for bad in (
+        "/tiles/earth/1/2/0.webp",
+        "/tiles/earth/0/0/0.png",
+        "/tiles/earth/99/0/0.webp",
+        "/tiles/earth/13/0/0.webp",
+        "/tiles/earth/../../server.py",
+        "/tiles/earth/0/0/..%2F..%2Fserver.webp",
+        "/tiles/earth/-1/0/0.webp",
+        "/tiles/earth/9/0/0.webp",
+    ):
         assert call(url + bad)[0] == 404, bad
 
 

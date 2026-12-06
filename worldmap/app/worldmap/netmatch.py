@@ -9,6 +9,7 @@ loose line ends are stitched, the two GPS points are snapped onto the network an
 shortest path is searched with A*. Paths that are much longer than the direct line are
 rejected; such gaps stay open instead of becoming a straight line.
 """
+
 from __future__ import annotations
 
 import gzip
@@ -26,12 +27,11 @@ from pathlib import Path
 log = logging.getLogger(__name__)
 
 Z = 12
-REGION = 0.25        # degrees – one cached graph per region
-MARGIN = 0.06        # degrees added around a region / gap
+REGION = 0.25  # degrees – one cached graph per region
+MARGIN = 0.06  # degrees added around a region / gap
 MAX_TILES = 400
 # OpenMapTiles transportation classes -> one-letter codes
-CLASS_CODE = {"rail": "a", "transit": "e", "motorway": "0", "trunk": "1", "primary": "2", "secondary": "3",
-              "tertiary": "4", "minor": "5", "ferry": "f"}
+CLASS_CODE = {"rail": "a", "transit": "e", "motorway": "0", "trunk": "1", "primary": "2", "secondary": "3", "tertiary": "4", "minor": "5", "ferry": "f"}
 # cost factor per code: prefer main lines / big roads
 WEIGHTS = {"rail": {"a": 1.0, "e": 2.2}, "road": {"0": 0.75, "1": 0.85, "2": 1.0, "3": 1.1, "4": 1.25, "5": 1.5, "f": 1.3}}
 SNAP_M = {"rail": 2500, "road": 300}
@@ -44,7 +44,7 @@ BLOCK_PAUSES = (3600, 6 * 3600, 24 * 3600)  # "403 forbidden": wait longer every
 
 # ---------------------------------------------------------------- tiles
 def tile_xy(lat: float, lon: float, z: int = Z) -> tuple[int, int]:
-    n = 2 ** z
+    n = 2**z
     x = int((lon + 180) / 360 * n)
     s = math.sin(math.radians(max(-85.0, min(85.0, lat))))
     y = int((0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * n)
@@ -58,7 +58,7 @@ def tiles_for_bbox(lat0, lon0, lat1, lon1, z: int = Z) -> list[tuple[int, int]]:
 
 
 def _unproject(px: float, py: float, z: int, x: int, y: int, extent: int) -> tuple[float, float]:
-    n = 2 ** z
+    n = 2**z
     lon = (x + px / extent) / n * 360 - 180
     yy = (y + py / extent) / n
     lat = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * yy))))
@@ -88,13 +88,13 @@ def _fields(b: bytes):
             v, i = _varint(b, i)
         elif wt == 2:
             ln, i = _varint(b, i)
-            v = b[i:i + ln]
+            v = b[i : i + ln]
             i += ln
         elif wt == 1:
-            v = b[i:i + 8]
+            v = b[i : i + 8]
             i += 8
         elif wt == 5:
-            v = b[i:i + 4]
+            v = b[i : i + 4]
             i += 4
         else:
             raise ValueError("unsupported wire type")
@@ -193,8 +193,7 @@ class TileSource:
 class OpenFreeMapTiles(TileSource):
     """Downloads zoom-12 vector tiles once and keeps the decoded lines on disk."""
 
-    def __init__(self, cache_dir: str, tilejson: str = TILEJSON, timeout: float = 20.0, min_interval: float = 1.5,
-                 allow_http: bool = False, z: int = Z):
+    def __init__(self, cache_dir: str, tilejson: str = TILEJSON, timeout: float = 20.0, min_interval: float = 1.5, allow_http: bool = False, z: int = Z):
         self.z = z  # 12 for map matching; 7 for long estimated car routes (motorways and main roads only)
         self.dir = Path(cache_dir)
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -372,8 +371,7 @@ class Graph:
                     cv0, cv1 = int(la1 / cell), int(lo1 / cell)
                     i0, i1 = min(cu0, cv0) - 1, max(cu0, cv0) + 1
                     j0, j1 = min(cu1, cv1) - 1, max(cu1, cv1) + 1
-                    if (i1 - i0 + 1) * (j1 - j0 + 1) <= 9 and not any(
-                            (i, j) in want for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)):
+                    if (i1 - i0 + 1) * (j1 - j0 + 1) <= 9 and not any((i, j) in want for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)):
                         continue
                     w = c / d if d else 1.0
                     for i in range(i0, i1 + 1):
@@ -386,7 +384,7 @@ class Graph:
             best = None
             bd = self.stitch_m
             own = self.adj[e][0][0]
-            for (u, v, w) in segs.get((int(la / cell), int(lo / cell)), ()):
+            for u, v, w in segs.get((int(la / cell), int(lo / cell)), ()):
                 if e in (u, v) or own in (u, v) and (u == e or v == e):
                     continue
                 if u == e or v == e:
@@ -525,8 +523,7 @@ class Matcher:
         lo_lon, hi_lon = min(a[1], b[1]), max(a[1], b[1])
         m = max(MARGIN, 0.15 * max(hi_lat - lo_lat, hi_lon - lo_lon))
         q = REGION / 2  # round outwards so neighbouring gaps share one graph
-        return (math.floor((lo_lat - m) / q) * q, math.floor((lo_lon - m * 1.4) / q) * q,
-                math.ceil((hi_lat + m) / q) * q, math.ceil((hi_lon + m * 1.4) / q) * q)
+        return (math.floor((lo_lat - m) / q) * q, math.floor((lo_lon - m * 1.4) / q) * q, math.ceil((hi_lat + m) / q) * q, math.ceil((hi_lon + m * 1.4) / q) * q)
 
     def match(self, kind: str, a, b):
         """Path [[lat, lon], ...] from a to b on the network, or "none" (no plausible path), or None (no data)."""

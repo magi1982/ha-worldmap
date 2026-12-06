@@ -1,4 +1,5 @@
 """SQLite storage. All queries are parameterised."""
+
 from __future__ import annotations
 
 import json
@@ -101,16 +102,35 @@ MIGRATIONS = (
     ("trips", "approx", "INTEGER NOT NULL DEFAULT 0"),
     ("trips", "status", "TEXT NOT NULL DEFAULT 'trip'"),
     ("questions", "trip_ids", "TEXT"),
-    ("trips", "ap_from", "TEXT"),   # IATA code set by hand: airport the flights start from (home side)
-    ("trips", "ap_to", "TEXT"),     # … and the airport at the destination
-    ("trips", "legs", "TEXT"),      # JSON: stops of a trip in order [{name, country, lat, lon, transport}]
+    ("trips", "ap_from", "TEXT"),  # IATA code set by hand: airport the flights start from (home side)
+    ("trips", "ap_to", "TEXT"),  # … and the airport at the destination
+    ("trips", "legs", "TEXT"),  # JSON: stops of a trip in order [{name, country, lat, lon, transport}]
     ("trips", "date_prec", "TEXT NOT NULL DEFAULT 'day'"),  # day | month | year: how exactly the date is known
 )
 
 TRIP_FIELDS = (
-    "start_date", "end_date", "destination", "country", "who", "confidence", "nights",
-    "max_km", "lat", "lon", "transport", "reason", "note", "source", "locked", "radius_km", "approx", "status",
-    "ap_from", "ap_to", "legs", "date_prec",
+    "start_date",
+    "end_date",
+    "destination",
+    "country",
+    "who",
+    "confidence",
+    "nights",
+    "max_km",
+    "lat",
+    "lon",
+    "transport",
+    "reason",
+    "note",
+    "source",
+    "locked",
+    "radius_km",
+    "approx",
+    "status",
+    "ap_from",
+    "ap_to",
+    "legs",
+    "date_prec",
 )
 CONFIDENCE = ("tief", "mittel", "hoch", "bestätigt")
 # writing one of these keeps the stations and the trip in step
@@ -162,9 +182,10 @@ class Database:
                 return
             from . import airports
             from .geo import haversine_km
+
             rows = self._conn.execute(
-                "SELECT id, destination, country, lat, lon, transport, legs, ap_to FROM trips "
-                "WHERE ap_to IS NOT NULL AND ap_to != ''").fetchall()
+                "SELECT id, destination, country, lat, lon, transport, legs, ap_to FROM trips WHERE ap_to IS NOT NULL AND ap_to != ''"
+            ).fetchall()
             self._conn.execute("BEGIN")
             try:
                 for r in rows:
@@ -187,12 +208,11 @@ class Database:
                                 legs.insert(i, stop)
                     else:
                         legs = [stop]
-                        if r["lat"] is not None and r["lon"] is not None \
-                                and haversine_km(r["lat"], r["lon"], ap[2], ap[3]) >= 8:
-                            legs.append({"name": (r["destination"] or "Ziel")[:80], "country": r["country"] or "",
-                                         "lat": r["lat"], "lon": r["lon"], "transport": "Auto"})
-                    self._conn.execute("UPDATE trips SET legs=?, ap_to=NULL WHERE id=?",
-                                       (json.dumps(legs[:20], ensure_ascii=False), r["id"]))
+                        if r["lat"] is not None and r["lon"] is not None and haversine_km(r["lat"], r["lon"], ap[2], ap[3]) >= 8:
+                            legs.append(
+                                {"name": (r["destination"] or "Ziel")[:80], "country": r["country"] or "", "lat": r["lat"], "lon": r["lon"], "transport": "Auto"}
+                            )
+                    self._conn.execute("UPDATE trips SET legs=?, ap_to=NULL WHERE id=?", (json.dumps(legs[:20], ensure_ascii=False), r["id"]))
                 self._conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES('airport_stations', '1')")
             except BaseException:
                 self._conn.execute("ROLLBACK")
@@ -229,10 +249,8 @@ class Database:
         with self.tx() as c:
             before = c.total_changes
             c.executemany(
-                "INSERT OR IGNORE INTO points (ts, lat, lon, person, source, accuracy, hint)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?)",
-                ((int(t), round(float(a), 6), round(float(o), 6), p or "", s, acc, h)
-                 for t, a, o, p, s, acc, h in rows),
+                "INSERT OR IGNORE INTO points (ts, lat, lon, person, source, accuracy, hint) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                ((int(t), round(float(a), 6), round(float(o), 6), p or "", s, acc, h) for t, a, o, p, s, acc, h in rows),
             )
             return c.total_changes - before
 
@@ -292,8 +310,7 @@ class Database:
         """
         if not changed & STATION_KEYS:
             return
-        r = c.execute("SELECT destination, country, lat, lon, transport, legs FROM trips WHERE id = ?",
-                      (trip_id,)).fetchone()
+        r = c.execute("SELECT destination, country, lat, lon, transport, legs FROM trips WHERE id = ?", (trip_id,)).fetchone()
         if not r:
             return
         try:
@@ -331,8 +348,15 @@ class Database:
                     transport.append(part)
         placed = [x for x in legs if x.get("lat") is not None and x.get("lon") is not None]
         spots = [x for x in placed if not x.get("ap")]
-        main = (max(spots, key=lambda x: x.get("n") or 0) if spots and any(x.get("n") for x in spots)  # most nights
-                else spots[0] if spots else placed[0] if placed else None)
+        main = (
+            max(spots, key=lambda x: x.get("n") or 0)
+            if spots and any(x.get("n") for x in spots)  # most nights
+            else spots[0]
+            if spots
+            else placed[0]
+            if placed
+            else None
+        )
         lat, lon = (main["lat"], main["lon"]) if main else (None, None)
         if "legs" in changed and changed & {"lat", "lon"} and r["lat"] is not None:
             lat, lon = r["lat"], r["lon"]  # written together with the stops: the caller knows the main place
@@ -341,10 +365,17 @@ class Database:
         country = " · ".join(countries) or (r["country"] or "")
         if "legs" in changed and "country" in changed and r["country"]:
             country = r["country"]  # written together with the stops: the trip's own country wins
-        c.execute("UPDATE trips SET legs = ?, country = ?, transport = ?, lat = ?, lon = ? WHERE id = ?",
-                  (json.dumps(legs[:20], ensure_ascii=False), country,
-                   r["transport"] if "legs" in changed and "transport" in changed and r["transport"]
-                   else " · ".join(transport) or (r["transport"] or ""), lat, lon, trip_id))
+        c.execute(
+            "UPDATE trips SET legs = ?, country = ?, transport = ?, lat = ?, lon = ? WHERE id = ?",
+            (
+                json.dumps(legs[:20], ensure_ascii=False),
+                country,
+                r["transport"] if "legs" in changed and "transport" in changed and r["transport"] else " · ".join(transport) or (r["transport"] or ""),
+                lat,
+                lon,
+                trip_id,
+            ),
+        )
 
     def migrate_stations_v3(self) -> int:
         """0.12.2: stations made from old fields again, with clean transport words and stopovers ("via Dubai")."""
@@ -393,16 +424,16 @@ class Database:
             r["trip_ids"] = json.loads(r["trip_ids"]) if r.get("trip_ids") else [r["trip_id"]]
         return rows
 
-    def add_question(self, trip_id: int, kind: str, text: str, options: list[str], suggestion: str | None,
-                     trip_ids: list[int] | None = None, notified: int = 0) -> None:
+    def add_question(
+        self, trip_id: int, kind: str, text: str, options: list[str], suggestion: str | None, trip_ids: list[int] | None = None, notified: int = 0
+    ) -> None:
         with self.tx() as c:
             c.execute(
                 "INSERT INTO questions (trip_id, kind, text, options, suggestion, trip_ids, notified)"
                 " VALUES (?, ?, ?, ?, ?, ?, ?)"
                 " ON CONFLICT (trip_id, kind) DO UPDATE SET text = excluded.text, options = excluded.options,"
                 " suggestion = excluded.suggestion, trip_ids = excluded.trip_ids WHERE questions.answer IS NULL",
-                (trip_id, kind, text, json.dumps(options, ensure_ascii=False), suggestion,
-                 json.dumps(trip_ids) if trip_ids else None, notified),
+                (trip_id, kind, text, json.dumps(options, ensure_ascii=False), suggestion, json.dumps(trip_ids) if trip_ids else None, notified),
             )
 
     def clear_open_questions(self) -> set:
@@ -418,8 +449,9 @@ class Database:
 
     def add_rule(self, lat, lon, radius_km, days, action, value, label) -> int:
         with self.tx() as c:
-            cur = c.execute("INSERT INTO rules (lat, lon, radius_km, days, action, value, label) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                            (lat, lon, radius_km, days, action, value, label))
+            cur = c.execute(
+                "INSERT INTO rules (lat, lon, radius_km, days, action, value, label) VALUES (?, ?, ?, ?, ?, ?, ?)", (lat, lon, radius_km, days, action, value, label)
+            )
             return int(cur.lastrowid)
 
     def delete_rule(self, rid: int) -> bool:
@@ -438,8 +470,7 @@ class Database:
             c.execute("UPDATE questions SET answer = ?, answered_at = strftime('%s','now') WHERE id = ?", (answer, qid))
             if q["kind"] == "who":
                 c.execute(
-                    "UPDATE trips SET who = ?, confidence = 'bestätigt', locked = 1,"
-                    " updated_at = strftime('%s','now') WHERE id = ?",
+                    "UPDATE trips SET who = ?, confidence = 'bestätigt', locked = 1, updated_at = strftime('%s','now') WHERE id = ?",
                     (answer, q["trip_id"]),
                 )
         return q
