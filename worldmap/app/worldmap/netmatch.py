@@ -223,7 +223,10 @@ class OpenFreeMapTiles(TileSource):
     def _template(self) -> str:
         if self._url and time.time() - self._url_t < 86400:
             return self._url
-        with urllib.request.urlopen(self.tilejson, timeout=self.timeout) as r:  # nosec B310 - fixed https URL
+        # 0.18.2: the tile index needs our own User-Agent too. Python's default "Python-urllib/x.y"
+        # is a stock library agent; OpenFreeMap answers it with 403 Forbidden.
+        req = urllib.request.Request(self.tilejson, headers={"User-Agent": self.user_agent, "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=self.timeout) as r:  # nosec B310 - fixed https URL
             tj = json.loads(r.read(1_000_000))
         url = tj["tiles"][0]
         if not url.startswith("https://") and not (self.allow_http and url.startswith("http://")):

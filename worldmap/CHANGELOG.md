@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.18.2 – 2026-12-06
+
+### Fixed
+- **Map matching works again:** the map server (OpenFreeMap) refused every download with "403 Forbidden". Worldmap asked for the tile index without its own User-Agent, so Python's stock agent was sent. Worldmap now sends its own User-Agent with every request to the map server. Trips are laid onto roads and rails again.
+
+### Tests
+- The tile index and the tiles are requested with the Worldmap User-Agent, never with Python's stock agent.
+
 ## 0.18.1 – 2026-12-06
 
 ### Changed

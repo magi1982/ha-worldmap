@@ -21,6 +21,13 @@ Ideen werden zuerst hier gesammelt. Code entsteht erst nach einem ausdrückliche
 - **Warum:** Apps sind nicht im Marketplace-Katalog. Eine Begleit-Integration macht Worldmap dort und für KI-Assistenten, die den Katalog durchsuchen, auffindbar.
 - **Offen:** Ist eine reine «Zeiger»-Integration im Katalog erlaubt (sie muss etwas Nützliches tun)? Welche Daten kann die Karte ohne Cloud zeigen? Eigenes Repository (eine Integration pro Repository)?
 
+## Done in 0.18.2 (06.12., maintainer: "mach es") – map server 403 / Erledigt in 0.18.2: Kartenserver 403
+
+- **Problem:** since at least 03.12. OpenFreeMap answered every tile download with "403 Forbidden"; map matching stopped (pause 24 h, then again 403).
+- **Cause:** the tile index (TileJSON, `tiles.openfreemap.org/planet`) was fetched with Python's stock User-Agent `Python-urllib/x.y`. Tile servers block stock library agents; OpenFreeMap allows apps that send a unique User-Agent.
+- **Fix:** every request to the map server sends `Worldmap-HomeAssistant-Addon/<version> (+repo URL)`. Test: `test_tile_index_is_asked_with_our_user_agent`.
+- **Problem:** seit mindestens 03.12. lehnte OpenFreeMap jeden Kachel-Download mit «403 Forbidden» ab. **Ursache:** der Kachel-Index wurde mit dem Standard-Absender von Python geholt. **Fix:** jede Anfrage schickt den Worldmap-Absender.
+
 ## Idea (not built, 06.12.): count downloads / Idee (nicht gebaut, 06.12.): Downloads zählen
 
 - **What:** Worldmap is an app, not an integration – Home Assistant pulls the image `ghcr.io/magi1982/worldmap`. The package page on GitHub shows the total downloads (pulls). Idea: a small read-only script `tools/download_stats.py` (or a line in the docs) that shows these numbers; optionally attach a zip to each release only if a companion integration (see above) comes.
