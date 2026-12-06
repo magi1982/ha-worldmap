@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.1 – 2026-12-06
+
+### Changed
+- **Faster updates:** Home Assistant now downloads the finished app image from `ghcr.io/magi1982/worldmap` instead of building it on your device.
+
 ## 0.18.0 – 2026-12-06
 
 ### Added

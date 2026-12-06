@@ -28,9 +28,9 @@ CHILD = "b" * 32
 def test_versions_and_changelog_match():
     cfg = yaml.safe_load((ADDON / "config.yaml").read_text(encoding="utf-8"))
     py = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert cfg["version"] == __version__ == py["project"]["version"] == "0.18.0"
+    assert cfg["version"] == __version__ == py["project"]["version"] == "0.18.1"
     log = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    assert "## 0.18.0 – 2026-12-06" in log
+    assert "## 0.18.1 – 2026-12-06" in log and "## 0.18.0 – 2026-12-06" in log
     assert log == (ADDON / "CHANGELOG.md").read_text(encoding="utf-8")  # the app store shows this file
 
 
@@ -42,6 +42,7 @@ def test_config_watchdog_backup_builder():
     assert cfg["homeassistant"] and cfg["options"]["edit_rights"] == "everyone"
     assert cfg["schema"]["edit_rights"] == "list(everyone|admins)"
     assert not (ADDON / "build.yaml").exists()
+    assert cfg["image"] == "ghcr.io/magi1982/worldmap"  # 0.18.1: pre-built image
     docker = (ADDON / "Dockerfile").read_text(encoding="utf-8")
     assert "ARG BUILD_FROM=ghcr.io/home-assistant/base-python:" in docker
     assert "HEALTHCHECK" in docker and "127.0.0.1:8099" in docker
