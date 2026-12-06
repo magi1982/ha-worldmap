@@ -3,5 +3,5 @@ build_from:
   amd64: ghcr.io/home-assistant/amd64-base-python:3.13-alpine3.22
 labels:
   org.opencontainers.image.title: Worldmap
-  org.opencontainers.image.source: https://github.com/magi1982/worldmap
+  org.opencontainers.image.source: https://github.com/magi1982/ha-worldmap
   org.opencontainers.image.licenses: MIT

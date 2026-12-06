@@ -188,7 +188,7 @@ def test_forbidden_means_long_growing_pauses_and_a_real_user_agent(tmp_path, mon
         assert src.lines(1, 2) is None
         pauses.append(round(src.pause_until - time.monotonic()))
     assert pauses[0] >= 3590 and pauses[1] >= 6 * 3600 - 10 and pauses[2] >= 24 * 3600 - 10 and pauses[3] == pauses[2]
-    assert __version__ in seen[0] and "github.com/magi1982/worldmap" in seen[0]
+    assert __version__ in seen[0] and "github.com/magi1982/ha-worldmap" in seen[0]
     assert N.Matcher(src).paused() > 3000
 
 

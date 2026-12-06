@@ -2,7 +2,7 @@ name: Worldmap
 version: "0.17.0"
 slug: worldmap
 description: Your trips on a map – from Home Assistant, OwnTracks and Google exports, with smart questions. Works offline.
-url: https://github.com/magi1982/worldmap
+url: https://github.com/magi1982/ha-worldmap
 arch:
   - aarch64
   - amd64

@@ -12,4 +12,4 @@ All your trips on one map. Open **Worldmap** in the sidebar.
 Privacy: all data stays in this add-on (`/data`, included in backups). The only downloads are OpenStreetMap
 map tiles by tile number (for the rail and road network), cached afterwards.
 
-Full documentation (English and German): https://github.com/magi1982/worldmap
+Full documentation (English and German): https://github.com/magi1982/ha-worldmap

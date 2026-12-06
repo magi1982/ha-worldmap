@@ -18,7 +18,7 @@ from .geo import haversine_km
 
 log = logging.getLogger(__name__)
 
-UA = "worldmap-home-assistant-addon/1.0 (+https://github.com/magi1982/worldmap)"
+UA = "worldmap-home-assistant-addon/1.0 (+https://github.com/magi1982/ha-worldmap)"
 TIMEOUT = 15
 SERVICES = ("offline", "osm", "google")
 API_HOSTS = ("routing.openstreetmap.de", "routes.googleapis.com")

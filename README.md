@@ -56,7 +56,7 @@ fast, good-looking map with five views. Everything runs inside the add-on; no cl
 ## Installation
 
 1. In Home Assistant open **Settings → Add-ons → Add-on store → ⋮ → Repositories** and add
-   `https://github.com/magi1982/worldmap`.
+   `https://github.com/magi1982/ha-worldmap`.
 2. Install **Worldmap**, start it and enable **Show in sidebar**.
 3. Open Worldmap → ⚙️ **Settings → People & groups**: add the people (with their phone) and groups such as couple or family.
 

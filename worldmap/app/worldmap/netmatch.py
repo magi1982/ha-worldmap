@@ -38,7 +38,7 @@ SNAP_M = {"rail": 2500, "road": 300}
 SLACK_M = {"rail": 4000, "road": 1500}
 STITCH_M = 20
 TILEJSON = "https://tiles.openfreemap.org/planet"
-USER_AGENT = "Worldmap-HomeAssistant-Addon/{v} (+https://github.com/magi1982/worldmap)"
+USER_AGENT = "Worldmap-HomeAssistant-Addon/{v} (+https://github.com/magi1982/ha-worldmap)"
 BLOCK_PAUSES = (3600, 6 * 3600, 24 * 3600)  # "403 forbidden": wait longer every time, never hammer a server that said no
 
 

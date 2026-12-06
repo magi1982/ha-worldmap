@@ -14,7 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-UA = "worldmap-home-assistant-addon/1.0 (+https://github.com/magi1982/worldmap)"
+UA = "worldmap-home-assistant-addon/1.0 (+https://github.com/magi1982/ha-worldmap)"
 TIMEOUT = 6
 _lock = threading.Lock()
 _last = [0.0]
