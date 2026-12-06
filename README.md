@@ -125,4 +125,16 @@ airports: [OurAirports](https://ourairports.com/data/) (public domain), main roa
 place names: [GeoNames](https://www.geonames.org/) (CC BY 4.0). Rail and road network: © [OpenStreetMap](https://www.openstreetmap.org/copyright)
 contributors via [OpenFreeMap](https://openfreemap.org/); estimated routes: OpenStreetMap routing by [FOSSGIS](https://routing.openstreetmap.de/) (© OpenStreetMap contributors) or Google.
 
+
+<!-- magi-builds-more:start:en -->
+## More from magi builds
+
+| Project | What it does |
+|---|---|
+| [Family Planer](https://github.com/magi1982/ha-family-planer) | Chores with fair coins, rewards, calendars, school timetable and pets – the family dashboard for Home Assistant. |
+| [Family Lists](https://github.com/magi1982/ha-family-lists) | Every to-do and shopping list, sorted like the aisles of your shop – with an optional secure web page. |
+| [Loxone Logger](https://github.com/magi1982/ha-loxone-logger) | Any Loxone value in Home Assistant through the Loxone UDP logger – no virtual outputs needed. |
+| [Bifrost](https://github.com/magi1982/ha-bifrost) | Local, explainable presence detection: is the house empty? With confidence and reasons. |
+<!-- magi-builds-more:end:en -->
+
 License: MIT
