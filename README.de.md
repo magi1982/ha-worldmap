@@ -2,43 +2,43 @@
   <img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/banner.de.png" width="100%" alt="Worldmap – alle Reisen auf einer Karte, ganz lokal">
 </p>
 
-<h1 align="center">Worldmap</h1>
+<h1 align="center">Alle deine Reisen auf einer Karte – ganz lokal.</h1>
 
 <p align="center">
-  <a href="https://github.com/magi1982/ha-worldmap/releases"><img src="https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-worldmap%2Fmain%2Fworldmap%2Fconfig.yaml&amp;query=%24.version&amp;label=version&amp;color=1E63E9" alt="Version"></a>
-  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-app-18A0D8" alt="Home Assistant app"></a>
-  <a href="https://github.com/magi1982/ha-worldmap/actions/workflows/ci.yml"><img src="https://github.com/magi1982/ha-worldmap/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/magi1982/ha-worldmap/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E" alt="License: MIT"></a>
-  <a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00" alt="Buy me a coffee"></a>
+  <a href="https://github.com/magi1982/ha-worldmap/releases"><img src="https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-worldmap%2Fmain%2Fworldmap%2Fconfig.yaml&amp;query=%24.version&amp;label=version&amp;color=1E63E9&amp;style=for-the-badge" alt="Version"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-app-18A0D8?style=for-the-badge" alt="Home Assistant app"></a>
+  <a href="https://github.com/magi1982/ha-worldmap/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/magi1982/ha-worldmap/ci.yml?branch=main&amp;label=CI&amp;style=for-the-badge" alt="CI"></a>
+  <a href="https://github.com/magi1982/ha-worldmap/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
-<p align="center"><b>Alle Reisen auf einer Karte – direkt in Home Assistant, komplett lokal.</b></p>
 
-<p align="center">🇬🇧 <a href="README.md">English</a> · 🇩🇪 <b>Deutsch</b></p>
+<p align="center">
+  <a href="README.md"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/pill-en-off.png" height="32" alt="English"></a>
+  <a href="README.de.md"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/pill-de-on.png" height="32" alt="Deutsch"></a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/stats-de-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/stats-de-light.png" width="100%" alt="Zahlen">
+</picture>
 
 Worldmap ist eine Home-Assistant-App, die sammelt, wo du überall warst – live von den Handys, aus Exporten der
 Google-Zeitachse und aus Reiselisten. Sie erkennt Reisen, stellt ein paar kluge Fragen („Wer war dabei?“) und zeigt alles
 auf einer schnellen, schönen Karte mit fünf Ansichten. Alles läuft in der App, kein Cloud-Dienst nötig.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-01-karte-reisen-dark.png">
-  <img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-01-karte-reisen.png" width="100%" alt="Karte «Reisen»">
-</picture>
-
 > Alle Bilder zeigen erfundene Beispieldaten.
 
 ## Das Wichtigste
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-02-dashboard.png" width="100%" alt="Dashboard"><br><b>Dashboard</b><br><sub>Kennzahlen, eine Postkarte pro Reise und wie oft um die Erde.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-03-fragen.png" width="100%" alt="Kluge Fragen"><br><b>Kluge Fragen</b><br><sub>«Wer war dabei?» – mit Vorschlag. Ähnliche Reisen bekommen eine Antwort. Ohne KI.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-04-reiseliste.png" width="100%" alt="Reiseliste"><br><b>Reiseliste</b><br><sub>Im Excel-Stil: Wann, Name, Stationen, Wer, Nächte, km und Länder – mit Filtern.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-05-reisefilm.png" width="100%" alt="Reisefilm"><br><b>Reisefilm</b><br><sub>Die Kamera fliegt von Reise zu Reise, jede Route zeichnet sich selbst – als Video speicherbar.</sub></td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/tiles-de-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/tiles-de-light.png" width="100%" alt="Das Wichtigste">
+</picture>
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmagi1982%2Fha-worldmap"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/btn-install-de.png" height="48" alt="Zu Home Assistant hinzufügen"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/btn-coffee-de.png" height="48" alt="Kaffee spendieren"></a>
+</p>
 
 ## Funktionen
 
@@ -80,22 +80,16 @@ auf einer schnellen, schönen Karte mit fünf Ansichten. Alles läuft in der App
 
 ## Installation
 
-<table>
-  <tr>
-    <td width="58%" valign="top">
-      <ol>
-        <li>In Home Assistant <b>Einstellungen → Apps → App Store → ⋮ → Repositories</b> öffnen und <code>https://github.com/magi1982/ha-worldmap</code> hinzufügen.</li>
-        <li><b>Worldmap</b> installieren, starten und <b>In Seitenleiste anzeigen</b> einschalten.</li>
-        <li>Worldmap öffnen → ⚙️ <b>Einstellungen → Personen &amp; Gruppen</b>: Personen (mit Handy) und Gruppen wie Paar oder Familie anlegen.</li>
-      </ol>
-    </td>
-    <td width="42%" valign="top">
-      <b>☕ Kaffee spendieren</b>
-      <p>Gefällt dir Worldmap? Ein Kaffee hält magi builds am Laufen – danke!</p>
-      <p><a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?style=for-the-badge" alt="Buy me a coffee"></a></p>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmagi1982%2Fha-worldmap"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/btn-install-de.png" height="48" alt="Zu Home Assistant hinzufügen"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/btn-coffee-de.png" height="48" alt="Kaffee spendieren"></a>
+</p>
+
+  <ol>
+    <li>In Home Assistant <b>Einstellungen → Apps → App Store → ⋮ → Repositories</b> öffnen und <code>https://github.com/magi1982/ha-worldmap</code> hinzufügen.</li>
+    <li><b>Worldmap</b> installieren, starten und <b>In Seitenleiste anzeigen</b> einschalten.</li>
+    <li>Worldmap öffnen → ⚙️ <b>Einstellungen → Personen &amp; Gruppen</b>: Personen (mit Handy) und Gruppen wie Paar oder Familie anlegen.</li>
+  </ol>
 
 ## So kommst du an Standortdaten
 
@@ -182,12 +176,12 @@ via [OpenFreeMap](https://openfreemap.org/); geschätzte Routen: OpenStreetMap-R
 <!-- magi-builds-more:start:de -->
 ## Mehr von magi builds
 
-| Projekt | Was es macht |
-|---|---|
-| [Family Planer](https://github.com/magi1982/ha-family-planer) | Ämtli mit fairen Münzen, Belohnungen, Kalender, Stundenplan und Tierchen – das Familien-Dashboard für Home Assistant. |
-| [Family Lists](https://github.com/magi1982/ha-family-lists) | Alle To-do- und Einkaufslisten, sortiert wie die Gänge im Laden – mit optionaler sicherer Webseite. |
-| [Loxone Logger](https://github.com/magi1982/ha-loxone-logger) | Jeder Loxone-Wert in Home Assistant über den Loxone-UDP-Logger – ohne virtuelle Ausgänge. |
-| [Bifrost](https://github.com/magi1982/ha-bifrost) | Lokale, erklärbare Anwesenheitserkennung: Ist das Haus leer? Mit Sicherheit und Begründung. |
+<p>
+  <a href="https://github.com/magi1982/ha-family-planer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-fp-de-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-fp-de-light.png" width="49%" alt="Family Planer"></picture></a>
+  <a href="https://github.com/magi1982/ha-family-lists"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-fl-de-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-fl-de-light.png" width="49%" alt="Family Lists"></picture></a>
+  <a href="https://github.com/magi1982/ha-loxone-logger"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-ll-de-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-ll-de-light.png" width="49%" alt="Loxone Logger"></picture></a>
+  <a href="https://github.com/magi1982/ha-bifrost"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-bf-de-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-bf-de-light.png" width="49%" alt="Bifrost"></picture></a>
+</p>
 <!-- magi-builds-more:end:de -->
 
 Lizenz: MIT
