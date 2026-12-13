@@ -23,3 +23,20 @@ tools/earthtiles/out/
 tools/earthtiles/render.html
 tools/earthtiles/full.json
 tools/earthtiles/welt.json
+
+# --- Zusatz aus claude-agents: private und lokale Dateien ---
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/agenten-lauf.json
+.env
+.env.*
+!.env.example
+secrets.yaml
+*.pem
+*.key
+*.log
+coverage/
+htmlcov/
+.obsidian/workspace*.json
+.obsidian/cache
+.trash/
