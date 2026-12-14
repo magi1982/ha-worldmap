@@ -40,3 +40,4 @@ htmlcov/
 .obsidian/workspace*.json
 .obsidian/cache
 .trash/
+.coverage

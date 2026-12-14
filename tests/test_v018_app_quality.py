@@ -28,8 +28,9 @@ CHILD = "b" * 32
 def test_versions_and_changelog_match():
     cfg = yaml.safe_load((ADDON / "config.yaml").read_text(encoding="utf-8"))
     py = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert cfg["version"] == __version__ == py["project"]["version"] == "0.18.3"
+    assert cfg["version"] == __version__ == py["project"]["version"] == "0.19.0"
     log = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert "## 0.19.0 – 2026-12-14" in log
     assert "## 0.18.3 – 2026-12-14" in log and "## 0.18.2 – 2026-12-06" in log and "## 0.18.1 – 2026-12-06" in log and "## 0.18.0 – 2026-12-06" in log
     assert log == (ADDON / "CHANGELOG.md").read_text(encoding="utf-8")  # the app store shows this file
 

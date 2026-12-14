@@ -398,3 +398,25 @@ div.drec{cursor:default}.drec .di{font-size:22px}.drec small{display:block;font-
 .sd-open .presets{display:none} /* the drawer shows the presets itself */
 
 @media (max-width:700px){.sdrawer{width:auto}} /* after the desktop width rule above */
+
+/* ---------- shared design (2026-12-14): 4 tabs + gear, tabs on top from 871 px, bottom bar up to 870 px, 3 px accent line ---------- */
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,#8B3DFF,#E0008F,#F57200,#00A38C);pointer-events:none}
+[data-theme=dark] .top::after{background:linear-gradient(90deg,#B86BFF,#FF2BD6,#FF9A1F,#1DE9B6)}
+.tabs button{display:inline-flex;align-items:center;gap:8px}
+.tabs button svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mapkind{position:absolute;left:12px;top:12px;z-index:3;display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--glass);border:1px solid var(--line);box-shadow:0 2px 8px rgba(23,18,46,.12)}
+.mapkind[hidden]{display:none}
+.mapkind button{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:700;padding:0 12px;min-height:36px;border-radius:10px;cursor:pointer}
+.mapkind button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(23,18,46,.14)}
+.addtrip{display:inline-flex;align-items:center;gap:8px;margin:12px 0 0;min-height:44px}
+@media (max-width:870px){
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;width:auto;order:3;margin:0;padding:4px 4px calc(6px + env(safe-area-inset-bottom,0px));gap:0;border-radius:0;background:var(--paper);border-top:1px solid var(--line);box-shadow:none;overflow:visible}
+ [data-theme=dark] .tabs{background:var(--paper)}
+ .tabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;font-size:12px;padding:6px 2px;min-height:52px;border-radius:10px;background:none!important;box-shadow:none!important;color:var(--mute)}
+ .tabs button.on{color:var(--acc)}
+ .tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .mapkind{left:8px;top:8px}
+ .mapkind button{min-height:34px;padding:0 10px}
+}
+@media (prefers-reduced-motion:reduce){.tabs button,.mapkind button{transition:none}}

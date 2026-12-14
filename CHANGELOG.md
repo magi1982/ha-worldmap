@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.19.0 – 2026-12-14
+
+### Changed
+- **Menu in the shared design of all apps:** four tabs without numbers – Overview · Map · Places · Film – and the gear for the settings.
+- **Trips, Tracks and Regions** are now chips on the map. The Map tab opens the map you used last.
+- **Tabs on top from 871 px, at the bottom up to 870 px** (like Home Assistant).
+- **"+ Add trip"** is now a button in the Trips panel, not in the header. The header keeps two icon buttons: questions and settings.
+- **Accent line:** a 3 px line in violet, magenta, orange and teal under the header.
+- Old links (`#reisen`, `#spuren`, `#regionen`, `#dash`) still open the right view; `#karte` opens the last map.
+
 ## 0.18.3 – 2026-12-14
 
 ### Security

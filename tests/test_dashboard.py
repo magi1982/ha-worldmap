@@ -144,6 +144,11 @@ def test_postcard_front_and_back():
 def test_dashboard_is_the_first_tab_but_the_map_opens():
     html = (STATIC / "atlas.html").read_text(encoding="utf-8")
     tabs = re.findall(r'<button data-t="(\w+)"( class="on")?', html)
-    assert tabs[0][0] == "dash" and dict(tabs)["reisen"] == ' class="on"'
+    assert [t for t, _ in tabs] == ["dash", "karte", "orte", "zeit"] and dict(tabs)["karte"] == ' class="on"'  # shared design: 4 tabs, no numbers
+    assert '<button data-k="reisen" class="on">Reisen</button><button data-k="spuren">Spuren</button><button data-k="regionen">Regionen</button>' in html
+    assert "<i>1</i>" not in html and "KARTE 1" not in html
     js = (STATIC / "atlas.js").read_text(encoding="utf-8")
-    assert "setTab(NEEDS[h]?h:'reisen')" in js  # without a link to a tab the map is shown first
+    assert "setTab(NEEDS[h]||h=='karte'?h:'reisen')" in js  # without a link to a tab the map is shown first
+    assert "if(t=='karte')t=LASTMAP;" in js  # the Map tab opens the last map kind
+    css = (STATIC / "atlas.css").read_text(encoding="utf-8")
+    assert "@media (max-width:870px){" in css and ".top::after{" in css  # bottom bar up to 870 px, 3 px accent line
