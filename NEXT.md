@@ -4,7 +4,7 @@ Ideas are collected here first. Code is only written after an explicit "go".
 Ideen werden zuerst hier gesammelt. Code entsteht erst nach einem ausdrücklichen „mach es“.
 
 ## Shared design / Gemeinsames Design (Entscheid 14.12.2026)
-**Status:** entschieden, nicht gebaut – wartet auf „mach es“. Details: magi1982/claude-agents → `wissen/UX/design-entscheide-2026-12.md`.
+**Status:** Menü gebaut in 0.19.0 (4 Reiter ohne Nummern, Chips auf der Karte, „+“ im Inhalt, Akzent-Linie, Reiter oben/unten). Offen: Akzent-Wahl Normal/Neon/Aurora, „Bewegung: Voll · Ruhig · Aus“, Basis auf `--ds-*`-Variablen. Details: magi1982/claude-agents → `wissen/UX/design-entscheide-2026-12.md`.
 - Gemeinsamer App-Kopf (Logo, Name, 1 Statuszeile, max. 2 Icon-Knöpfe) mit 3-px-Akzent-Linie darunter.
 - Akzente: Normal (HA-Blau) · Neon (Standard: Violett, Magenta, Orange, Türkis) · Aurora. Akzent nur für Linie, Daten und Feiern, nie für Knöpfe, Text oder Flächen.
 - Basis = HA-Variablen (`--ds-*`), ohne HA-Theme Dark als Standard.

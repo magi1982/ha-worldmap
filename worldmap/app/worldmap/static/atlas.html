@@ -12,12 +12,11 @@
 <body>
 <header class="top">
  <a class="brand" href="./"><img src="logo.svg" alt="" width="26" height="26">Reisen <span id="brandyears"></span></a>
- <nav class="tabs" id="tabs" aria-label="Karten">
-  <button data-t="dash"><i>1</i>Dashboard</button><button data-t="reisen" class="on"><i>2</i>Reisen</button><button data-t="spuren"><i>3</i>Spuren</button><button data-t="orte"><i>4</i>Orte &amp; Tage</button><button data-t="regionen"><i>5</i>Regionen</button><button data-t="zeit"><i>6</i>Reisefilm</button>
+ <nav class="tabs" id="tabs" aria-label="Bereiche">
+  <button data-t="dash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg><span>Übersicht</span></button><button data-t="karte" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span>Karte</span></button><button data-t="orte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg><span>Orte</span></button><button data-t="zeit"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><span>Film</span></button>
  </nav>
  <div class="acts">
   <button class="ico q" id="qbtn" hidden title="Offene Fragen" aria-label="Offene Fragen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c5.2 0 9.5 3.9 9.5 8.7 0 4.8-4.3 8.7-9.5 8.7-1 0-2-.1-2.9-.4L4 21.5l1.3-4.2C3.6 15.7 2.5 13.5 2.5 11.2 2.5 6.4 6.8 2.5 12 2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.6 9.1c.2-1.3 1.2-2.1 2.5-2.1 1.4 0 2.5.9 2.5 2.2 0 1.8-2.5 1.9-2.5 3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12.1" cy="15.4" r="1.2" fill="currentColor"/></svg><b id="qbadge"></b></button>
-  <button class="ico add" id="addbtn" title="Reise von Hand erfassen" aria-label="Reise von Hand erfassen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
   <a class="ico" href="app.html" title="Einstellungen" aria-label="Einstellungen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>
  </div>
 </header>
@@ -40,6 +39,7 @@
    <button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button>
    <button class="txt" id="zhome" aria-label="Zur Heimat">⌂</button><button class="txt" id="zch">CH</button><button class="txt" id="zeu">EU</button><button class="txt" id="ztheme" aria-label="Hell / dunkel" title="Hell / dunkel">◐</button><button id="zstyle" aria-label="Stil dieser Karte einstellen" title="Stil einstellen – live">🎨</button>
   </div>
+  <div class="mapkind" id="mapkind" role="group" aria-label="Was die Karte zeigt"><button data-k="reisen" class="on">Reisen</button><button data-k="spuren">Spuren</button><button data-k="regionen">Regionen</button></div>
   <div class="presets" id="presets" role="group" aria-label="Design-Schnellauswahl"></div>
   <div class="legend" id="legend"></div>
   <div class="scale" id="scale"><span></span><i></i></div>
@@ -59,7 +59,8 @@
  <aside class="side">
   <div class="whobar" id="whobar" role="group" aria-label="Anzeigen für"></div>
   <section class="panel on" id="p-reisen">
-   <div><div class="kicker">KARTE 1 · REISEN</div><h1>Wer war wo – und womit</h1><div class="sub" id="r-sub"></div></div>
+   <div><div class="kicker">KARTE · REISEN</div><h1>Wer war wo – und womit</h1><div class="sub" id="r-sub"></div></div>
+   <button class="btn pri addtrip" id="addbtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Reise erfassen</button>
    <div class="sec">Anzeigen</div>
    <div class="card">
     <div class="ct">FARBE NACH <div class="seg" id="r-color"><button data-v="w" class="on">Wer</button><button data-v="m">Verkehrsmittel</button></div></div>
@@ -78,7 +79,7 @@
    <details class="note"><summary>So liest du die Karte</summary>Fern-Linien = GPS-Spuren der Reisetage; Lücken folgen echten Strassen. Flächen = viele kurze Wege. Gestrichelte Kreise = geschätzt ohne GPS (von Hand erfasst). Flüge als gestrichelte Bögen, mehrfarbig wenn mehrere dort waren.</details>
   </section>
   <section class="panel" id="p-spuren">
-   <div><div class="kicker">KARTE 2 · SPUREN</div><h1>Jeder Weg seit <span id="s-since"></span></h1><div class="sub">Alle GPS-Spuren. Wo eine Linie kräftiger wird, warst du öfter. Zoom bis auf Quartierebene.</div></div>
+   <div><div class="kicker">KARTE · SPUREN</div><h1>Jeder Weg seit <span id="s-since"></span></h1><div class="sub">Alle GPS-Spuren. Wo eine Linie kräftiger wird, warst du öfter. Zoom bis auf Quartierebene.</div></div>
    <div class="sec">Anzeigen</div>
    <div class="card">
     <div class="ct">FARBE NACH <div class="seg" id="s-color"><button data-v="m" class="on">Verkehrsmittel</button><button data-v="y">Jahr</button><button data-v="w">Wer</button></div></div>
@@ -93,7 +94,7 @@
    <details class="note"><summary>So liest du die Karte</summary><span id="s-note"></span></details>
   </section>
   <section class="panel" id="p-orte">
-   <div><div class="kicker">KARTE 3 · ORTE &amp; TAGE</div><h1>Wo wir Zeit verbracht haben</h1><div class="sub">Jeder Punkt ist ein Ort, je grösser, desto mehr Stunden. Darunter jeder einzelne Tag mit Daten – antippen zeigt die Route.</div></div>
+   <div><div class="kicker">ORTE &amp; TAGE</div><h1>Wo wir Zeit verbracht haben</h1><div class="sub">Jeder Punkt ist ein Ort, je grösser, desto mehr Stunden. Darunter jeder einzelne Tag mit Daten – antippen zeigt die Route.</div></div>
    <div class="sec">Zahlen</div>
    <div class="card"><div class="stats" id="o-stats"></div></div>
    <div class="sec">Kalender</div>
@@ -108,7 +109,7 @@
    <details class="note"><summary>So liest du die Karte</summary>Ortsnamen aus dem GeoNames-Ortsverzeichnis. Stunden = Summe aller Aufenthalte. Zuhause und Arbeit samt Umkreis stellst du in den Einstellungen ein.</details>
   </section>
   <section class="panel" id="p-regionen">
-   <div><div class="kicker">KARTE 4 · REGIONEN</div><h1>Wie viel Welt habt ihr gesehen?</h1><div class="sub">Kantone, Bundesländer, Regionen und Provinzen auf der ganzen Welt. Farbig = mindestens einmal dort gewesen oder durchgefahren.</div></div>
+   <div><div class="kicker">KARTE · REGIONEN</div><h1>Wie viel Welt habt ihr gesehen?</h1><div class="sub">Kantone, Bundesländer, Regionen und Provinzen auf der ganzen Welt. Farbig = mindestens einmal dort gewesen oder durchgefahren.</div></div>
    <div class="sec">Anzeigen</div>
    <div class="card">
     <div class="ct">FARBE NACH <div class="seg" id="g-color"><button data-v="y" class="on">Erstes Mal</button><button data-v="d">Wie oft</button><button data-v="v">Aufenthalt</button></div></div>
@@ -122,7 +123,7 @@
    <details class="note"><summary>So liest du die Karte</summary>Grenzen: Natural Earth (gemeinfrei), vereinfacht auf etwa 1 km. Gezählt wird jede Region, in der ein GPS-Punkt liegt.</details>
   </section>
   <section class="panel" id="p-zeit">
-   <div><div class="kicker">KARTE 5 · REISEFILM</div><h1>Eure Reisen als Film</h1><div class="sub">Die Kamera fliegt von Reise zu Reise, die Route zeichnet sich mit Flugzeug, Zug, Auto oder Fähre, jedes Jahr ist ein Kapitel. Leertaste = Start/Pause, Pfeile = nächste/vorige Szene.</div></div>
+   <div><div class="kicker">FILM</div><h1>Eure Reisen als Film</h1><div class="sub">Die Kamera fliegt von Reise zu Reise, die Route zeichnet sich mit Flugzeug, Zug, Auto oder Fähre, jedes Jahr ist ein Kapitel. Leertaste = Start/Pause, Pfeile = nächste/vorige Szene.</div></div>
    <div class="sec">Film</div>
    <div class="card">
     <div class="row"><button class="play" id="f-play" aria-label="Abspielen"><svg width="14" height="14" viewBox="0 0 14 14"><path id="f-pico" d="M3 1.5L12 7L3 12.5Z" fill="#fff"/></svg></button><div style="flex:1"><div class="yrlabel" id="f-now">–</div><div class="note" id="f-what">bereit</div></div></div>
