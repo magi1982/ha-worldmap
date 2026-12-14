@@ -1,6 +1,6 @@
 -r worldmap/requirements.txt
 pytest>=8
 ruff>=0.6
-bandit>=1.7
+bandit>=1.9.4
 pip-audit>=2.7
 pytest-cov
