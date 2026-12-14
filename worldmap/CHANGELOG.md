@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.18.3 – 2026-12-14
+
+### Security
+- **Excel import:** Worldmap refuses an `.xlsx` file that is larger than 200 MB when unpacked (zip bomb) or that is not a valid zip file. It reads at most 5,000,000 rows.
+- **Map tiles:** the tile URL from the tile index (TileJSON) must point to the same host as the tile index or to a known map server. Other hosts are refused.
+
+### Tests
+- A small zip bomb, a broken zip, the row limit and a tile URL on a foreign host are refused.
+
 ## 0.18.2 – 2026-12-06
 
 ### Fixed
