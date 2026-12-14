@@ -3,6 +3,15 @@
 Ideas are collected here first. Code is only written after an explicit "go".
 Ideen werden zuerst hier gesammelt. Code entsteht erst nach einem ausdrücklichen „mach es“.
 
+## Shared design / Gemeinsames Design (Entscheid 14.12.2026)
+**Status:** entschieden, nicht gebaut – wartet auf „mach es“. Details: magi1982/claude-agents → `wissen/UX/design-entscheide-2026-12.md`.
+- Gemeinsamer App-Kopf (Logo, Name, 1 Statuszeile, max. 2 Icon-Knöpfe) mit 3-px-Akzent-Linie darunter.
+- Akzente: Normal (HA-Blau) · Neon (Standard: Violett, Magenta, Orange, Türkis) · Aurora. Akzent nur für Linie, Daten und Feiern, nie für Knöpfe, Text oder Flächen.
+- Basis = HA-Variablen (`--ds-*`), ohne HA-Theme Dark als Standard.
+- Animation: Rückmeldung 150 ms, Übergang 250 ms, Feier max. 1,5 s. Einstellung „Bewegung: Voll · Ruhig · Aus“.
+- Tabs oben ab 871 px, unten bis 870 px, keine eigene Seitenleiste.
+- Dichte „Normal“. Tabs ohne Nummern: Übersicht · Karte · Orte · Film + ⚙. Reisen, Spuren, Regionen = Chips auf der Karte. „+“ als Knopf im Inhalt, Fragen als Icon mit Zahl.
+
 ## Working agreement / Arbeitsweise
 
 - Security check on every update (input validation, least privilege, no secrets, dependency scans).
