@@ -10,11 +10,14 @@ import csv
 import io
 import re
 import unicodedata
+import zipfile
 
 from ..geo import parse_coordinate
 from ..timeparse import parse_ts
 
 MAX_CELL = 10_000
+MAX_XLSX_UNZIPPED = 200 * 1024 * 1024  # zip bomb guard: sum of the unpacked sizes in an .xlsx
+MAX_XLSX_ROWS = 5_000_000  # same as importers.MAX_POINTS
 
 LAT = ("gpslatitude", "latitude", "lat", "breitengrad", "breite", "latitudee7")
 LON = ("gpslongitude", "longitude", "lon", "lng", "long", "laengengrad", "langengrad", "lange", "laenge", "longitudee7")
@@ -78,10 +81,20 @@ def read_xlsx(data: bytes):
         from openpyxl import load_workbook
     except ImportError as exc:  # pragma: no cover - dependency is installed in the image
         raise ValueError("Excel support needs openpyxl") from exc
+    try:
+        total = sum(i.file_size for i in zipfile.ZipFile(io.BytesIO(data)).infolist())
+    except (zipfile.BadZipFile, OSError, ValueError) as exc:
+        raise ValueError("kaputte oder unbekannte Excel-Datei") from exc
+    if total > MAX_XLSX_UNZIPPED:
+        raise ValueError(f"Excel-Datei ist entpackt zu gross (max. {MAX_XLSX_UNZIPPED // (1024 * 1024)} MB)")
     wb = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     best, best_name = [], ""
     for ws in wb.worksheets:
-        rows = [list(r) for r in ws.iter_rows(values_only=True)]
+        rows = []
+        for r in ws.iter_rows(values_only=True):
+            if len(rows) >= MAX_XLSX_ROWS:
+                break
+            rows.append(list(r))
         if len(rows) > len(best):
             best, best_name = rows, ws.title
     wb.close()

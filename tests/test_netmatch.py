@@ -217,13 +217,13 @@ def test_tile_index_is_asked_with_our_user_agent(tmp_path, monkeypatch):
         assert isinstance(req, netmatch.urllib.request.Request), "a bare URL would send Python-urllib as User-Agent"
         seen.append((req.full_url, req.get_header("User-agent")))
         if req.full_url.endswith("/planet"):
-            return Resp(json.dumps({"tiles": ["https://tiles.example/{z}/{x}/{y}.pbf"]}).encode())
+            return Resp(json.dumps({"tiles": ["https://tiles.openfreemap.org/t/{z}/{x}/{y}.pbf"]}).encode())
         return Resp(b"")
 
     monkeypatch.setattr(netmatch.urllib.request, "urlopen", fake)
     src = netmatch.OpenFreeMapTiles(str(tmp_path), min_interval=0)
     assert src.lines(7, 8) == []
-    assert [u for u, _ in seen] == [netmatch.TILEJSON, "https://tiles.example/12/7/8.pbf"]
+    assert [u for u, _ in seen] == [netmatch.TILEJSON, "https://tiles.openfreemap.org/t/12/7/8.pbf"]
     for _, agent in seen:
         assert agent and "python-urllib" not in agent.lower()
         assert __version__ in agent and "github.com/magi1982/ha-worldmap" in agent
@@ -264,3 +264,30 @@ def test_every_user_sees_worldmap():
 
     cfg = yaml.safe_load((Path(__file__).resolve().parents[1] / "worldmap" / "config.yaml").read_text(encoding="utf-8"))
     assert cfg["panel_admin"] is False and cfg["ingress"] is True
+
+
+def test_tile_url_on_a_foreign_host_is_refused(tmp_path, monkeypatch):
+    import io
+    import json
+
+    from worldmap import netmatch
+
+    seen = []
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake(req, timeout=0):
+        seen.append(req.full_url)
+        return Resp(json.dumps({"tiles": ["https://evil.example/{z}/{x}/{y}.pbf"]}).encode())
+
+    monkeypatch.setattr(netmatch.urllib.request, "urlopen", fake)
+    src = netmatch.OpenFreeMapTiles(str(tmp_path), min_interval=0)
+    assert src.lines(7, 8) is None and "unknown host" in src.last_error
+    assert seen == [netmatch.TILEJSON]  # no request to the foreign host
+    with pytest.raises(ValueError):
+        netmatch.OpenFreeMapTiles(str(tmp_path), "https://maps.example/planet", min_interval=0)._template()

@@ -72,7 +72,10 @@ def detect_and_parse(data: bytes, filename: str = "", person: str = "", tz: str 
     name = (filename or "").lower()
     head = data[:4096].lstrip()
     if data[:2] == b"PK" or name.endswith((".xlsx", ".xlsm")):
-        rows, sheet = tabular.read_xlsx(data)
+        try:
+            rows, sheet = tabular.read_xlsx(data)
+        except ValueError as exc:  # zip bomb guard, broken zip
+            raise UserImportError(str(exc)) from exc
         trip_res = _trips(rows, "xlsx")
         if trip_res:
             return trip_res
