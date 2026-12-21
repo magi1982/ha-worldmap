@@ -18,6 +18,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # One PR for all actions: parts that belong together (codeql-action init/analyze) stay on the same version.
+    groups:
+      actions:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: "/worldmap"
     schedule:
