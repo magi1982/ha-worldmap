@@ -1,0 +1,9 @@
+# Checks before every push (same as .github/workflows/ci.yml). One command per line.
+python -m pytest -q --cov=worldmap/app/worldmap --cov-report=term --cov-fail-under=85
+ruff check .
+ruff format --check .
+bandit -q -r worldmap/app -c pyproject.toml
+pip-audit -r worldmap/requirements.txt -r requirements-dev.txt
+for f in worldmap/app/worldmap/static/*.js; do node --check "$f"; done
+python tools/privacy_check.py
+zizmor --offline --min-severity low .github/workflows/
