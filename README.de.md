@@ -2,50 +2,58 @@
   <img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/banner.de.png" width="100%" alt="Worldmap – alle Reisen auf einer Karte, ganz lokal">
 </p>
 
-<h1 align="center">Worldmap</h1>
+<h1 align="center">Alle deine Reisen auf einer Karte – ganz lokal.</h1>
 
 <p align="center">
-  <a href="https://github.com/magi1982/ha-worldmap/releases"><img src="https://img.shields.io/badge/version-0.17.0-1E63E9" alt="Version"></a>
-  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-app-18A0D8" alt="Home Assistant app"></a>
-  <a href="https://github.com/magi1982/ha-worldmap/actions/workflows/ci.yml"><img src="https://github.com/magi1982/ha-worldmap/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/magi1982/ha-worldmap/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E" alt="License: MIT"></a>
-  <a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00" alt="Buy me a coffee"></a>
+  <a href="https://github.com/magi1982/ha-worldmap/releases"><img src="https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-worldmap%2Fmain%2Fworldmap%2Fconfig.yaml&amp;query=%24.version&amp;label=version&amp;color=1E63E9&amp;style=for-the-badge" alt="Version"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-app-18A0D8?style=for-the-badge" alt="Home Assistant app"></a>
+  <a href="https://github.com/magi1982/ha-worldmap/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/magi1982/ha-worldmap/ci.yml?branch=main&amp;label=CI&amp;style=for-the-badge" alt="CI"></a>
+  <a href="https://github.com/magi1982/ha-worldmap/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
-<p align="center"><b>Alle Reisen auf einer Karte – direkt in Home Assistant, komplett lokal.</b></p>
 
-<p align="center">🇬🇧 <a href="README.md">English</a> · 🇩🇪 <b>Deutsch</b></p>
-
-Worldmap ist ein Home-Assistant-Add-on, das sammelt, wo du überall warst – live von den Handys, aus Exporten der
-Google-Zeitachse und aus Reiselisten. Es erkennt Reisen, stellt ein paar kluge Fragen („Wer war dabei?“) und zeigt alles
-auf einer schnellen, schönen Karte mit fünf Ansichten. Alles läuft im Add-on, kein Cloud-Dienst nötig.
+<p align="center">
+  <a href="README.md"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/pill-en-off.png" height="32" alt="English"></a>
+  <a href="README.de.md"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/pill-de-on.png" height="32" alt="Deutsch"></a>
+</p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-01-karte-reisen-dark.png">
-  <img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-01-karte-reisen.png" width="100%" alt="Karte «Reisen»">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/stats-de-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/stats-de-light.png" width="100%" alt="Zahlen">
 </picture>
+
+Worldmap ist eine Home-Assistant-App, die sammelt, wo du überall warst – live von den Handys, aus Exporten der
+Google-Zeitachse und aus Reiselisten. Sie erkennt Reisen, stellt ein paar kluge Fragen („Wer war dabei?“) und zeigt alles
+auf einer schnellen, schönen Karte mit fünf Ansichten. Alles läuft in der App, kein Cloud-Dienst nötig.
 
 > Alle Bilder zeigen erfundene Beispieldaten.
 
+<!-- magi-glance:start -->
+### Auf einen Blick
+
+- **Was es macht:** Worldmap ist eine Home-Assistant-App, die alle deine Reisen auf einer Karte zeigt. Sie sammelt Orte live von deinen Handys (Home Assistant oder OwnTracks), aus Google-Timeline-Exporten und aus Reiselisten. Sie erkennt Reisen und zeigt sie in fünf Kartenansichten.
+- **Für wen:** Personen und Familien, die eine private Reisekarte und einen Standortverlauf wollen, der zu Hause bleibt.
+- **Was es ersetzt:** Eine lokale Alternative zu Google Maps Timeline und Online-Reisekarten. Alles läuft in der App und funktioniert offline.
+<!-- magi-glance:end -->
+
 ## Das Wichtigste
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-02-dashboard-postkarte.png" width="100%" alt="Dashboard &amp; Postkarte"><br><b>Dashboard &amp; Postkarte</b><br><sub>Eine Postkarte pro Reise, ein Länderpass mit Stempeln, Rekorde und Kilometer pro Jahr.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-03-fragen.png" width="100%" alt="Kluge Fragen"><br><b>Kluge Fragen</b><br><sub>«Wer war dabei?» – einmal beantwortet für alle ähnlichen Reisen. Ohne KI.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-04-reiseliste.png" width="100%" alt="Reiseliste"><br><b>Reiseliste</b><br><sub>Im Excel-Stil: Name, Wann, Stationen mit Verkehrsmittel und wer dabei war.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/screenshot-05-reisefilm.png" width="100%" alt="Reisefilm"><br><b>Reisefilm</b><br><sub>Die Kamera fliegt von Reise zu Reise, jede Route zeichnet sich selbst – als Video speicherbar.</sub></td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/tiles-de-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/tiles-de-light.png" width="100%" alt="Das Wichtigste">
+</picture>
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmagi1982%2Fha-worldmap"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/btn-install-de.png" height="48" alt="Zu Home Assistant hinzufügen"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/btn-coffee-de.png" height="48" alt="Kaffee spendieren"></a>
+</p>
 
 ## Funktionen
 
 | | |
 |---|---|
-| 🗺️ **Fünf Kartenansichten** | **Reisen** (wer war wo und womit, Ziele, Flugbögen, Flächen, die zu einer Form verschmelzen, geschätzte Wege mit Fähren für Reisen ohne GPS), **Spuren** (jeder Weg, gefärbt nach Verkehrsmittel, Jahr oder Person), **Orte & Tage** (wo ihr Zeit verbracht habt, Kalender mit jedem Tag), **Regionen** (Kantone, Bundesländer und Provinzen weltweit) und **Reisefilm** (die Kamera fliegt von Reise zu Reise, jede Route zeichnet sich mit Flugzeug, Zug, Auto oder Fähre, Titelkarten, Jahres-Kapitel und Zähler – auch als Video speicherbar). |
-| 🛤️ **Echte Bahn- und Strassenlinien** | Lücken zwischen GPS-Punkten werden auf das echte Bahn- und Strassennetz aus OpenStreetMap gelegt. Das Netz entsteht aus Kartenkacheln, die einmal per Kachelnummer geladen und im Add-on gespeichert werden – es werden nie Positionen gesendet, danach läuft alles offline. Reisen ohne GPS (von Hand erfasst) bekommen für Auto, Wohnmobil und Bus den **echten Weg von einem Routendienst** – OpenStreetMap (gratis) oder Google, jede Etappe einmal angefragt und gespeichert; nur Start und Ziel, auf ~2 km gerundet, verlassen das Add-on. Ohne Dienst und bei langen Lücken folgen die Linien den Hauptstrassen, Bahnlinien und Fähren eines Offline-Weltnetzes (gerade fliegen nur Flugzeuge); kurze Lücken ohne plausiblen Weg werden fein gepunktet verbunden (einstellbar: gepunktet, gerade, offen). Flüge beginnen und enden am echten Flughafen (OurAirports, offline). |
+| 🗺️ **Vier Reiter: Übersicht · Karte · Orte · Film** | Auf der Karte wechseln Chips zwischen **Reisen** (wer war wo und womit, Ziele, Flugbögen, Flächen, die zu einer Form verschmelzen, geschätzte Wege mit Fähren für Reisen ohne GPS), **Spuren** (jeder Weg, gefärbt nach Verkehrsmittel, Jahr oder Person), **Orte & Tage** (wo ihr Zeit verbracht habt, Kalender mit jedem Tag), **Regionen** (Kantone, Bundesländer und Provinzen weltweit) und **Reisefilm** (die Kamera fliegt von Reise zu Reise, jede Route zeichnet sich mit Flugzeug, Zug, Auto oder Fähre, Titelkarten, Jahres-Kapitel und Zähler – auch als Video speicherbar). |
+| 🛤️ **Echte Bahn- und Strassenlinien** | Lücken zwischen GPS-Punkten werden auf das echte Bahn- und Strassennetz aus OpenStreetMap gelegt. Das Netz entsteht aus Kartenkacheln, die einmal per Kachelnummer geladen und in der App gespeichert werden – es werden nie Positionen gesendet, danach läuft alles offline. Reisen ohne GPS (von Hand erfasst) bekommen für Auto, Wohnmobil und Bus den **echten Weg von einem Routendienst** – OpenStreetMap (gratis) oder Google, jede Etappe einmal angefragt und gespeichert; nur Start und Ziel, auf ~2 km gerundet, verlassen die App. Ohne Dienst und bei langen Lücken folgen die Linien den Hauptstrassen, Bahnlinien und Fähren eines Offline-Weltnetzes (gerade fliegen nur Flugzeuge); kurze Lücken ohne plausiblen Weg werden fein gepunktet verbunden (einstellbar: gepunktet, gerade, offen). Flüge beginnen und enden am echten Flughafen (OurAirports, offline). |
 | ❓ **Kluge Fragen – ohne KI** | Ähnliche Reisen (gleiche Gegend, gleiche Art Tag, gleicher Vorschlag) kommen als **eine** Frage – eine Antwort für alle. Antworten lassen sich als **Regel** merken, dieselbe Frage kommt nie wieder. Antworten: jede Person und Gruppe, „Keine Reise (Alltag)“, „Mit Reise davor zusammenlegen“, „Einzeln fragen“. Reisen, bei denen nur das Land bekannt ist, bekommen die Frage **„Wo genau?“** – Ort, Insel oder Region eintippen. |
 | 👥 **Personen & Gruppen** | Einzelpersonen und Gruppen (Paar, Familie …) mit Farben. Oben in jeder Karte: alle, eine Person oder eine Gruppe antippen. Zuhause und Arbeit mit Umkreis; die Arbeit erscheint nur auf der Karte, wenn du es einschaltest. |
 | 📋 **Reiseliste wie in Excel** | Jede Reise hat einen **Namen** und ihre **Stationen** – Orte oder Flughäfen der Reihe nach, jede mit eigenem Verkehrsmittel (Auto, Zug, Bus, Flug, Wasserflugzeug, Schiff, Wohnmobil, Velo, zu Fuss); Länder und Verkehrsmittel ergeben sich aus den Stationen. In den Einstellungen: Filter pro Spalte, sortieren (neueste oder älteste, km, Nächte, Name, Land, Person – leere Werte zuletzt), Zellen direkt bearbeiten, Zeilen löschen, Zeilen direkt aus Excel oder Google Sheets einfügen (Strg+V). Doppelte werden erkannt. |
@@ -64,49 +72,39 @@ auf einer schnellen, schönen Karte mit fünf Ansichten. Alles läuft im Add-on,
 | 🌙 **Hell & dunkel** | Folgt dem System oder dem ☾/☀-Knopf auf der Karte; Seen, Grenzen und Küsten bleiben auch im Dunkeln sichtbar. |
 | 📊 **Sensoren** | `sensor.worldmap_km_this_year`, `sensor.worldmap_trips`, `sensor.worldmap_countries`, `sensor.worldmap_open_questions`, `sensor.worldmap_last_trip`. |
 
-| Spuren | Orte & Tage | Regionen | Reisefilm |
-|---|---|---|---|
-| ![Spuren](docs/images/spuren.jpg) | ![Orte](docs/images/orte.jpg) | ![Regionen](docs/images/regionen.jpg) | ![Reisefilm](docs/images/zeit.jpg) |
-
-| Personen & Gruppen | Fragen | Reiseliste |
+| Spuren | Orte & Tage | Regionen |
 |---|---|---|
-| ![Personen](docs/images/people.jpg) | ![Fragen](docs/images/questions.jpg) | ![Reiseliste](docs/images/trips.jpg) |
+| ![Spuren](docs/images/spuren.jpg) | ![Orte](docs/images/orte.jpg) | ![Regionen](docs/images/regionen.jpg) |
 
-| Stationen mit Flughafen und Wasserflugzeug | Reise von Hand: Flughafen per Stadt finden | Daten & Import: alle Wege |
+| Personen & Gruppen | Stationen mit Flughafen und Wasserflugzeug | Reise von Hand: Flughafen per Stadt finden |
 |---|---|---|
-| ![Stationen](docs/images/stations.jpg) | ![Reise von Hand](docs/images/wiz.jpg) | ![Daten & Import](docs/images/import.jpg) |
+| ![Personen](docs/images/people.jpg) | ![Stationen](docs/images/stations.jpg) | ![Reise von Hand](docs/images/wiz.jpg) |
 
-![Dashboard](docs/images/dashboard.jpg)
+| Daten & Import: alle Wege | Kartenstil |
+|---|---|
+| ![Daten & Import](docs/images/import.jpg) | ![Kartenstil](docs/images/style.jpg) |
 
 ![Postkarte](docs/images/postcard.jpg)
 
-![Kartenstil](docs/images/style.jpg)
-
 ## Installation
 
-<table>
-  <tr>
-    <td width="58%" valign="top">
-      <ol>
-        <li>In Home Assistant <b>Einstellungen → Apps → App Store → ⋮ → Repositories</b> öffnen und <code>https://github.com/magi1982/ha-worldmap</code> hinzufügen.</li>
-        <li><b>Worldmap</b> installieren, starten und <b>In Seitenleiste anzeigen</b> einschalten.</li>
-        <li>Worldmap öffnen → ⚙️ <b>Einstellungen → Personen &amp; Gruppen</b>: Personen (mit Handy) und Gruppen wie Paar oder Familie anlegen.</li>
-      </ol>
-    </td>
-    <td width="42%" valign="top">
-      <b>☕ Kaffee spendieren</b>
-      <p>Gefällt dir Worldmap? Ein Kaffee hält magi builds am Laufen – danke!</p>
-      <p><a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?style=for-the-badge" alt="Buy me a coffee"></a></p>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmagi1982%2Fha-worldmap"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/btn-install-de.png" height="48" alt="Zu Home Assistant hinzufügen"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/btn-coffee-de.png" height="48" alt="Kaffee spendieren"></a>
+</p>
+
+  <ol>
+    <li>In Home Assistant <b>Einstellungen → Apps → App Store → ⋮ → Repositories</b> öffnen und <code>https://github.com/magi1982/ha-worldmap</code> hinzufügen.</li>
+    <li><b>Worldmap</b> installieren, starten und <b>In Seitenleiste anzeigen</b> einschalten.</li>
+    <li>Worldmap öffnen → ⚙️ <b>Einstellungen → Personen &amp; Gruppen</b>: Personen (mit Handy) und Gruppen wie Paar oder Familie anlegen.</li>
+  </ol>
 
 ## So kommst du an Standortdaten
 
 | Quelle | Automatisch? | Wie |
 |---|---|---|
-| **OwnTracks-App** (iPhone & Android) | ✅ live, ohne Cloud | Einstellungen → Daten & Import → OwnTracks: Benutzer anlegen. In den *Netzwerk*-Einstellungen des Add-ons Port `8098` eintragen. In der App: Modus *HTTP*, URL `http://<IP-von-Home-Assistant>:8098/pub`, Benutzer und Passwort. Das Handy sammelt unterwegs und schickt zu Hause. |
-| **Home-Assistant-App** | ✅ live | `person.*`-Entität mit GPS. Liefert nur, solange das Handy Home Assistant erreicht – unterwegs braucht es einen Fernzugang: Home Assistant Cloud (Nabu Casa) oder ein eigenes VPN (WireGuard-/Tailscale-Add-on) bzw. eine eigene Domain. Offline speichert die App keine Positionen. |
+| **OwnTracks-App** (iPhone & Android) | ✅ live, ohne Cloud | Einstellungen → Daten & Import → OwnTracks: Benutzer anlegen. In den *Netzwerk*-Einstellungen der App Port `8098` eintragen. In der App: Modus *HTTP*, URL `http://<IP-von-Home-Assistant>:8098/pub`, Benutzer und Passwort. Das Handy sammelt unterwegs und schickt zu Hause. |
+| **Home-Assistant-App** | ✅ live | `person.*`-Entität mit GPS. Liefert nur, solange das Handy Home Assistant erreicht – unterwegs braucht es einen Fernzugang: Home Assistant Cloud (Nabu Casa) oder ein eigenes VPN (WireGuard-/Tailscale-App) bzw. eine eigene Domain. Offline speichert die App keine Positionen. |
 | **iCloud „Wo ist?“** | ✅ | HACS-Integration *iCloud3* (braucht die Apple-ID). |
 | **Google-Maps-Zeitachse** | ⚠️ Export | Google speichert die Zeitachse nur auf dem Handy. Ab und zu exportieren (*Android: Einstellungen → Standort → Zeitachse → Exportieren*; *iPhone: Google Maps → Profil → Zeitachse → ⋯ → Exportieren*) und unter **Import** ablegen. |
 | **Reiselisten** | ⚠️ Import / Einfügen | CSV oder Excel mit Spalten wie Wann (oder Von, Bis), Ziel, Land, Wer – oder Zeilen in die Reiseliste einfügen. |
@@ -150,7 +148,7 @@ Alles lässt sich in der App (⚙️ **Einstellungen**) oder in der App-Konfigur
 - Option `edit_rights: admins`: Nur Home-Assistant-Admins dürfen in Worldmap etwas ändern.
 - Ein Health-Check prüft den Webserver. Mit eingeschaltetem *Watchdog* auf der App-Seite startet der Supervisor Worldmap neu, wenn er nicht mehr antwortet.
 - Eingabeprüfung, parametrisiertes SQL, XXE-sicheres XML, CSV-Export ohne Formel-Einschleusung, Content-Security-Policy, escapte Ausgaben.
-- CI: Tests, Ruff, Bandit, pip-audit, CodeQL, Dependabot, Home-Assistant-Add-on-Linter und ein Datenschutz-Check. Siehe [SECURITY.md](SECURITY.md).
+- CI: Tests, Ruff, Bandit, pip-audit, CodeQL, Dependabot, Home-Assistant-App-Linter und ein Datenschutz-Check. Siehe [SECURITY.md](SECURITY.md).
 
 ## Bekannte Grenzen
 
@@ -183,15 +181,63 @@ Ortsnamen: [GeoNames](https://www.geonames.org/) (CC BY 4.0). Bahn- und Strassen
 via [OpenFreeMap](https://openfreemap.org/); geschätzte Routen: OpenStreetMap-Routing von [FOSSGIS](https://routing.openstreetmap.de/) (© OpenStreetMap-Mitwirkende) oder Google.
 
 
+<!-- magi-marketplace:start -->
+## Schnellstart
+
+1. Füge das App-Repository mit dem Knopf **Zu Home Assistant hinzufügen** oben hinzu (oder *Einstellungen → Apps → App Store → ⋮ → Repositories* → `https://github.com/magi1982/ha-worldmap`).
+2. Installiere **Worldmap**, starte die App und schalte *In Seitenleiste anzeigen* ein.
+3. Öffne Worldmap → *Einstellungen → Personen & Gruppen*. Füge die Personen und ihre Handys hinzu oder importiere einen Google-Timeline-Export.
+
+## Kompatibilität
+
+| Punkt | Details |
+|---|---|
+| Home Assistant | 2024.12 oder neuer. |
+| Installationsarten | Home Assistant OS und Supervised (Apps brauchen den Supervisor). Nicht für Container oder Core. |
+| Hardware | amd64 und aarch64 (zum Beispiel Home Assistant Green, Yellow, Raspberry Pi 4/5, Mini-PC). |
+| Standortquellen | Home-Assistant-Companion-App, OwnTracks (iPhone und Android), Google-Timeline-Export, Reiselisten als CSV oder Excel, Foto-Orte (CSV). |
+| Sprachen | Deutsch und Englisch. |
+| Grenzen | Apple «Wichtige Orte» hat keinen Export. Live-Positionen unterwegs brauchen Fernzugriff auf Home Assistant oder OwnTracks. |
+
+## Hilfe bei Problemen
+
+- **Die App startet nicht:** Öffne *Einstellungen → Apps → Worldmap → Protokoll*. Die letzten Zeilen nennen den Grund. Starte die App neu.
+- **Es kommen keine Live-Positionen:** Prüfe, dass die `person`-Entität GPS hat. Unterwegs braucht das Handy Fernzugriff auf Home Assistant. Für OwnTracks prüfe den Port `8098` und den Benutzer unter *Daten & Import*.
+- **Ein Import schlägt fehl:** Prüfe das Dateiformat unter *Daten & Import*. Nutze *Mit KI umwandeln* für andere Formate.
+- **Ich kann nichts ändern:** Dein Benutzer hat keine Bearbeitungsrechte. Bitte einen Admin, die Option *edit_rights* der App zu ändern.
+- **Etwas anderes:** Öffne ein [Issue](https://github.com/magi1982/ha-worldmap/issues). Hänge keine echten Standortdaten an.
+
+## Häufige Fragen
+
+### Was ist eine lokale Alternative zu Google Maps Timeline?
+
+Worldmap. Es läuft als App in Home Assistant, importiert deinen Google-Timeline-Export und sammelt neue Orte von deinen Handys. Die Daten bleiben zu Hause.
+
+### Wie zeige ich alle meine Reisen in Home Assistant auf einer Karte?
+
+Installiere die App Worldmap. Sie erkennt Reisen im Standortverlauf und zeigt sie auf einer Karte mit Zielen, Routen und einem Reisefilm.
+
+### Kann ich meinen Google-Timeline-Export importieren?
+
+Ja. Exportiere die Zeitachse auf dem Handy und zieh die Datei in Worldmap unter *Daten & Import*.
+
+### Funktioniert Worldmap mit OwnTracks?
+
+Ja. Worldmap hat einen eigenen OwnTracks-Empfänger. Lege in Worldmap einen Benutzer an und trage die Adresse in der OwnTracks-App ein.
+
+Dokumentation als Webseite: [https://magi1982.github.io/ha-worldmap/](https://magi1982.github.io/ha-worldmap/) · Zusammenfassung für KI-Assistenten: [llms.txt](llms.txt)
+<!-- magi-marketplace:end -->
+
 <!-- magi-builds-more:start:de -->
 ## Mehr von magi builds
 
-| Projekt | Was es macht |
-|---|---|
-| [Family Planer](https://github.com/magi1982/ha-family-planer) | Ämtli mit fairen Münzen, Belohnungen, Kalender, Stundenplan und Tierchen – das Familien-Dashboard für Home Assistant. |
-| [Family Lists](https://github.com/magi1982/ha-family-lists) | Alle To-do- und Einkaufslisten, sortiert wie die Gänge im Laden – mit optionaler sicherer Webseite. |
-| [Loxone Logger](https://github.com/magi1982/ha-loxone-logger) | Jeder Loxone-Wert in Home Assistant über den Loxone-UDP-Logger – ohne virtuelle Ausgänge. |
-| [Bifrost](https://github.com/magi1982/ha-bifrost) | Lokale, erklärbare Anwesenheitserkennung: Ist das Haus leer? Mit Sicherheit und Begründung. |
+<p>
+  <a href="https://github.com/magi1982/ha-family-planer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-fp-de-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-fp-de-light.png" width="49%" alt="Family Planer"></picture></a>
+  <a href="https://github.com/magi1982/ha-family-lists"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-fl-de-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-fl-de-light.png" width="49%" alt="Family Lists"></picture></a>
+  <a href="https://github.com/magi1982/ha-loxone-logger"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-ll-de-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-ll-de-light.png" width="49%" alt="Loxone Logger"></picture></a>
+  <a href="https://github.com/magi1982/ha-bifrost"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-bf-de-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-bf-de-light.png" width="49%" alt="Bifrost"></picture></a>
+  <a href="https://github.com/magi1982/ha-loxone-light-bridge"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-lb-de-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-worldmap/main/docs/images/readme/more-lb-de-light.png" width="49%" alt="Loxone Light Bridge"></picture></a>
+</p>
 <!-- magi-builds-more:end:de -->
 
 Lizenz: MIT

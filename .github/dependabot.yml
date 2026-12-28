@@ -4,15 +4,27 @@ updates:
     directory: "/worldmap"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: pip
     directory: "/"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
+    # One PR for all actions: parts that belong together (codeql-action init/analyze) stay on the same version.
+    groups:
+      actions:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: "/worldmap"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7

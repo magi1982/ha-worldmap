@@ -771,7 +771,7 @@ function legend(){const L=$('legend');const DA={dashed:'5 4',dotted:'0.1 5',long
 /* ================= Interaktion ================= */
 const wrap=$('wrap');const ptrs=new Map();let pinch=null,moved=false,downAt=null;
 wrap.addEventListener('wheel',e=>{if(e.target.closest('.detail,.sdrawer'))return;e.preventDefault();const r=wrap.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0018),e.clientX-r.left,e.clientY-r.top)},{passive:false});
-wrap.addEventListener('pointerdown',e=>{if(e.target.closest('.ctrl,.detail,.legend,.sdrawer,.presets'))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;downAt={x:e.clientX,y:e.clientY};wrap.setPointerCapture(e.pointerId);wrap.classList.add('drag');if(ptrs.size==2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)}}});
+wrap.addEventListener('pointerdown',e=>{if(e.target.closest('.ctrl,.detail,.legend,.sdrawer,.presets,.mapkind'))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;downAt={x:e.clientX,y:e.clientY};wrap.setPointerCapture(e.pointerId);wrap.classList.add('drag');if(ptrs.size==2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)}}});
 wrap.addEventListener('pointermove',e=>{
  const r=wrap.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;
  if(!ptrs.size&&e.pointerType=='mouse'){if(TAB=='orte'&&O.hit){const h=O.hit.findLast(([hx,hy,hr])=>Math.hypot(hx-sx,hy-sy)<hr);h?showTip(e,`${h[3][9]} · ${fmt(h[3][2])} h`):hideTip()}else if(TAB=='regionen'&&RG.list){const r=regAt(sx,sy);const v=r&&aggReg().get(r.id);r?showTip(e,r.name+' · '+(RG.countries[r.a3]||r.a3)+(v?` · seit ${v.first.slice(0,4)}`:' · noch nie')):hideTip()}}
@@ -780,7 +780,7 @@ wrap.addEventListener('pointermove',e=>{
  if(ptrs.size==2&&pinch){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(d/pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);pinch.d=d;return}
  V.cx-=(cur.x-prev.x)/V.S;V.cy-=(cur.y-prev.y)/V.S;redraw()});
 function up(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){wrap.classList.remove('drag');clearTimeout(idleT);idleT=setTimeout(full,60)}}
-wrap.addEventListener('pointerup',e=>{const wasMoved=moved;up(e);if(wasMoved||e.target.closest('.ctrl,.detail,.legend,.sdrawer,.presets'))return;const r=wrap.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;
+wrap.addEventListener('pointerup',e=>{const wasMoved=moved;up(e);if(wasMoved||e.target.closest('.ctrl,.detail,.legend,.sdrawer,.presets,.mapkind'))return;const r=wrap.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;
  if(TAB=='reisen'){const f=hitR(sx,sy);f?f():closeDetail()}
  else if(TAB=='orte'){const h=O.hit.findLast(([hx,hy,hr])=>Math.hypot(hx-sx,hy-sy)<hr);if(h)placeDetail(h[3])}
  else if(TAB=='regionen'){const r=regAt(sx,sy);RG.hit=r;full();if(r){const v=aggReg().get(r.id);openDetail(`<h3>${esc(r.name)}</h3><div class="dsub">${esc(RG.countries[r.a3]||r.a3)}</div>`+(v?`<div class="trip"><div class="s" style="background:${regFill(r)}"></div><div><div class="t1">Zum ersten Mal: ${dfmt(v.first)}</div><div class="t2">an ${fmt(v.days)} ${v.days==1?'Tag':'Tagen'} dort oder durchgefahren${v.stay?' · mit Aufenthalten':''}</div></div></div>`:'<div class="empty">Hier wart ihr laut den Daten noch nie.</div>'),()=>{RG.hit=null;full()})}else closeDetail()}});
@@ -878,9 +878,14 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==
 let TAB='reisen';
 const NEEDS={reisen:['tracks'],spuren:['tracks'],orte:['tracks'],regionen:['reg'],zeit:['tracks'],dash:[]};
 function need(k){if(!window.__T.t0)__T.t0=performance.now();if(ready[k])return ready[k];if(k=='tracks')ready[k]=loadJSON('api/atlas/tracks').then(T=>{const t=performance.now();__T.fetch=t-__T.t0;prepTracks(T);__T.prep=performance.now()-t});if(k=='reg')ready[k]=Promise.all([loadJSON('regions.json?v=__WMV__'),loadJSON('api/atlas/reg')]).then(([m,g])=>prepReg(m,g));return ready[k]}
+/* 1.x shared design: 4 tabs (Overview, Map, Places, Film) + gear; Trips, Tracks and Regions are chips on the map */
+const MAPS=['reisen','spuren','regionen'];let LASTMAP='reisen';
 function setTab(t){
+ if(t=='karte')t=LASTMAP;
  TAB=t;closeDetail();hideTip();stopR();if(F.play)setPlayF(false);
- document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+ const isMap=MAPS.includes(t);if(isMap)LASTMAP=t;
+ document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.t==t||(isMap&&b.dataset.t=='karte');b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ $('mapkind').hidden=!isMap;$('mapkind').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.k==t);b.setAttribute('aria-pressed',b.dataset.k==t)});
  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id=='p-'+t));
  $('hud').style.display='none';$('ztitle').classList.remove('show');
  try{history.replaceState(null,'','#'+t)}catch(e){}
@@ -899,7 +904,8 @@ function enter(t){ENTERED=true;
  full();animRestart();if(!$('sdrawer').hidden)openStyle();
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(D&&NEEDS[h]&&h!=TAB)setTab(h)});
+$('mapkind').querySelectorAll('button').forEach(b=>b.onclick=()=>setTab(b.dataset.k));
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(D&&(NEEDS[h]||h=='karte')&&h!=TAB)setTab(h)});
 let rsz=null;window.addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{sizeCV();sizeA();full();if(TAB=='orte')drawCal()},120)});
 /* descriptions live behind a small (i) button so the panels stay calm */
 document.querySelectorAll('.panel').forEach(pn=>{const h=pn.querySelector('h1');if(!h)return;const head=h.parentElement;const bits=[...pn.querySelectorAll('.sub,details.note')];if(!bits.length)return;
@@ -1188,6 +1194,6 @@ Promise.all([loadJSON('api/atlas/core'),loadJSON('base.json?v=__WMV__'),loadJSON
  if(st){SDEF=st.default;PRE.list=st.presets||[];PRE.def=st.preset_default??-1;const dp=PRE.list[PRE.def];if(!EMBED&&dp&&!sameStyle(dp.style,st.style)){st.style=dp.style;fetch('api/style/presets/'+(PRE.def+1),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'load'})}).catch(()=>{})}applyStyle(st.style);pickTheme();themeBtn();presetsUI()}
  D=c;LAB=l;prepBase(b);initData();badge();D.trips.forEach(t=>tripById[t.id]=t);
  const d0=dateOf(D.days[0][0]);D.days.forEach((r,i)=>{const d=new Date(d0.getTime()+i*864e5);const who=r[6]>=0?tripById[r[6]].w:'Alltag';dayInfo[i]={y:d.getUTCFullYear(),dow:d.getUTCDay(),who,cat:r[6]>=0?'Reise':'Alltag'}});
- whoBar();emptyState();const h=(location.hash||'').slice(1);setTab(NEEDS[h]?h:'reisen');
+ whoBar();emptyState();const h=(location.hash||'').slice(1);setTab(NEEDS[h]||h=='karte'?h:'reisen');
 }).catch(()=>{$('load').textContent='Daten konnten nicht geladen werden.'});
 }

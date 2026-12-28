@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.19.1 – 2026-12-28
+
+### Security
+- **Pillow removed:** the image package Pillow 13.0.0 has a known vulnerability (CVE-2026-137940) and there is no fixed version yet. Worldmap does not use Pillow, so the app no longer installs it. Nothing changes for you.
+
+## 0.19.0 – 2026-12-14
+
+### Changed
+- **Menu in the shared design of all apps:** four tabs without numbers – Overview · Map · Places · Film – and the gear for the settings.
+- **Trips, Tracks and Regions** are now chips on the map. The Map tab opens the map you used last.
+- **Tabs on top from 871 px, at the bottom up to 870 px** (like Home Assistant).
+- **"+ Add trip"** is now a button in the Trips panel, not in the header. The header keeps two icon buttons: questions and settings.
+- **Accent line:** a 3 px line in violet, magenta, orange and teal under the header.
+- Old links (`#reisen`, `#spuren`, `#regionen`, `#dash`) still open the right view; `#karte` opens the last map.
+
+## 0.18.3 – 2026-12-14
+
+### Security
+- **Excel import:** Worldmap refuses an `.xlsx` file that is larger than 200 MB when unpacked (zip bomb) or that is not a valid zip file. It reads at most 5,000,000 rows.
+- **Map tiles:** the tile URL from the tile index (TileJSON) must point to the same host as the tile index or to a known map server. Other hosts are refused.
+
+### Tests
+- A small zip bomb, a broken zip, the row limit and a tile URL on a foreign host are refused.
+
+## 0.18.2 – 2026-12-06
+
+### Fixed
+- **Map matching works again:** the map server (OpenFreeMap) refused every download with "403 Forbidden". Worldmap asked for the tile index without its own User-Agent, so Python's stock agent was sent. Worldmap now sends its own User-Agent with every request to the map server. Trips are laid onto roads and rails again.
+
+### Tests
+- The tile index and the tiles are requested with the Worldmap User-Agent, never with Python's stock agent.
+
+## 0.18.1 – 2026-12-06
+
+### Changed
+- **Faster updates:** Home Assistant now downloads the finished app image from `ghcr.io/magi1982/worldmap` instead of building it on your device.
+
 ## 0.18.0 – 2026-12-06
 
 ### Added
