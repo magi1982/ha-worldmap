@@ -161,6 +161,39 @@ def test_xlsx():
     assert r.format == "xlsx" and len(r.points) == 1
 
 
+def test_xlsx_zip_bomb_and_broken_zip_are_refused(monkeypatch):
+    import zipfile
+
+    from worldmap.importers import tabular
+
+    monkeypatch.setattr(tabular, "MAX_XLSX_UNZIPPED", 1024 * 1024)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:  # small file, large when unpacked
+        z.writestr("xl/worksheets/sheet1.xml", b"\0" * (2 * 1024 * 1024))
+    assert len(buf.getvalue()) < 64 * 1024
+    with pytest.raises(UserImportError, match="zu gross"):
+        detect_and_parse(buf.getvalue(), "bomb.xlsx")
+    with pytest.raises(UserImportError, match="kaputte"):
+        detect_and_parse(b"PK\x03\x04 not really a zip", "broken.xlsx")
+
+
+def test_xlsx_stops_at_the_row_limit(monkeypatch):
+    from openpyxl import Workbook
+
+    from worldmap.importers import tabular
+
+    monkeypatch.setattr(tabular, "MAX_XLSX_ROWS", 3)
+    wb = Workbook()
+    ws = wb.active
+    ws.append(["Timestamp", "Latitude", "Longitude"])
+    for h in range(10):
+        ws.append([f"2019-08-01 1{h}:00:00", 46.1, 7.2])
+    buf = io.BytesIO()
+    wb.save(buf)
+    rows, _ = tabular.read_xlsx(buf.getvalue())
+    assert len(rows) == 3
+
+
 @pytest.mark.parametrize("data", [b"just,some,text\n1,2,3\n", b'{"foo": 1}', b"{broken"])
 def test_unusable_input_gives_user_error(data):
     with pytest.raises(UserImportError):

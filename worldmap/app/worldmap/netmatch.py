@@ -20,6 +20,7 @@ import math
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import OrderedDict, defaultdict
 from pathlib import Path
@@ -38,6 +39,7 @@ SNAP_M = {"rail": 2500, "road": 300}
 SLACK_M = {"rail": 4000, "road": 1500}
 STITCH_M = 20
 TILEJSON = "https://tiles.openfreemap.org/planet"
+TILE_HOSTS = ("tiles.openfreemap.org",)  # tile URLs from TileJSON may only point here or to the TileJSON host
 USER_AGENT = "Worldmap-HomeAssistant-Addon/{v} (+https://github.com/magi1982/ha-worldmap)"
 BLOCK_PAUSES = (3600, 6 * 3600, 24 * 3600)  # "403 forbidden": wait longer every time, never hammer a server that said no
 
@@ -223,11 +225,17 @@ class OpenFreeMapTiles(TileSource):
     def _template(self) -> str:
         if self._url and time.time() - self._url_t < 86400:
             return self._url
-        with urllib.request.urlopen(self.tilejson, timeout=self.timeout) as r:  # nosec B310 - fixed https URL
+        # 0.18.2: the tile index needs our own User-Agent too. Python's default "Python-urllib/x.y"
+        # is a stock library agent; OpenFreeMap answers it with 403 Forbidden.
+        req = urllib.request.Request(self.tilejson, headers={"User-Agent": self.user_agent, "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=self.timeout) as r:  # nosec B310 - fixed https URL
             tj = json.loads(r.read(1_000_000))
         url = tj["tiles"][0]
         if not url.startswith("https://") and not (self.allow_http and url.startswith("http://")):
             raise ValueError("unexpected tile URL")
+        host = urllib.parse.urlsplit(url).hostname
+        if not host or (host != urllib.parse.urlsplit(self.tilejson).hostname and host not in TILE_HOSTS):
+            raise ValueError("tile URL points to an unknown host")
         self._url, self._url_t = url, time.time()
         return url
 

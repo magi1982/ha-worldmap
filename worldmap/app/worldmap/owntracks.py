@@ -71,7 +71,7 @@ class Guard:
             f["t"] = [t for t in f["t"] if now - t < LOCK_WINDOW_S] + [now]
             if len(f["t"]) >= LOCK_AFTER:
                 f["until"], f["t"] = now + LOCK_FOR_S, []
-                log.warning("OwnTracks: too many wrong passwords from %s – locked for %d min", ip, LOCK_FOR_S // 60)
+                log.warning("OwnTracks: too many failed logins from %s – locked for %d min", ip, LOCK_FOR_S // 60)
 
     def ok(self, ip: str) -> None:
         with self._lock:

@@ -3,6 +3,15 @@
 Ideas are collected here first. Code is only written after an explicit "go".
 Ideen werden zuerst hier gesammelt. Code entsteht erst nach einem ausdrücklichen „mach es“.
 
+## Shared design / Gemeinsames Design (Entscheid 14.12.2026)
+**Status:** Menü gebaut in 0.19.0 (4 Reiter ohne Nummern, Chips auf der Karte, „+“ im Inhalt, Akzent-Linie, Reiter oben/unten). Offen: Akzent-Wahl Normal/Neon/Aurora, „Bewegung: Voll · Ruhig · Aus“, Basis auf `--ds-*`-Variablen. Details: magi1982/claude-agents → `wissen/UX/design-entscheide-2026-12.md`.
+- Gemeinsamer App-Kopf (Logo, Name, 1 Statuszeile, max. 2 Icon-Knöpfe) mit 3-px-Akzent-Linie darunter.
+- Akzente: Normal (HA-Blau) · Neon (Standard: Violett, Magenta, Orange, Türkis) · Aurora. Akzent nur für Linie, Daten und Feiern, nie für Knöpfe, Text oder Flächen.
+- Basis = HA-Variablen (`--ds-*`), ohne HA-Theme Dark als Standard.
+- Animation: Rückmeldung 150 ms, Übergang 250 ms, Feier max. 1,5 s. Einstellung „Bewegung: Voll · Ruhig · Aus“.
+- Tabs oben ab 871 px, unten bis 870 px, keine eigene Seitenleiste.
+- Dichte „Normal“. Tabs ohne Nummern: Übersicht · Karte · Orte · Film + ⚙. Reisen, Spuren, Regionen = Chips auf der Karte. „+“ als Knopf im Inhalt, Fragen als Icon mit Zahl.
+
 ## Working agreement / Arbeitsweise
 
 - Security check on every update (input validation, least privilege, no secrets, dependency scans).
@@ -11,6 +20,29 @@ Ideen werden zuerst hier gesammelt. Code entsteht erst nach einem ausdrückliche
 - Home Assistant, HACS and GitHub best practices.
 - Ask before every release. Changelog / release notes in English, README in English and German.
 - Every new feature: check whether it needs a setting with a description.
+
+## Idea (not built): small companion integration in the Marketplace / Idee (nicht gebaut): kleine Begleit-Integration im Marketplace
+
+- **What:** a tiny integration `worldmap_link` in the Marketplace. It shows a repair message "Install the Worldmap app" with a My Home Assistant link to this app repository, and later maybe a dashboard card with the last trip.
+- **Why:** apps are not in the Marketplace catalog. A companion makes Worldmap findable there and for AI assistants that search the catalog (for example ha-mcp).
+- **Open questions:** Is a "pointer" integration allowed in the catalog (it must do something useful)? Which data could the card show without a cloud? Own repository (one integration per repository)?
+- **Was:** eine kleine Integration `worldmap_link` im Marketplace. Sie zeigt eine Reparatur-Meldung «Installiere die App Worldmap» mit einem My-Home-Assistant-Link auf dieses App-Repository, später vielleicht eine Dashboard-Karte mit der letzten Reise.
+- **Warum:** Apps sind nicht im Marketplace-Katalog. Eine Begleit-Integration macht Worldmap dort und für KI-Assistenten, die den Katalog durchsuchen, auffindbar.
+- **Offen:** Ist eine reine «Zeiger»-Integration im Katalog erlaubt (sie muss etwas Nützliches tun)? Welche Daten kann die Karte ohne Cloud zeigen? Eigenes Repository (eine Integration pro Repository)?
+
+## Done in 0.18.2 (06.12., maintainer: "mach es") – map server 403 / Erledigt in 0.18.2: Kartenserver 403
+
+- **Problem:** since at least 03.12. OpenFreeMap answered every tile download with "403 Forbidden"; map matching stopped (pause 24 h, then again 403).
+- **Cause:** the tile index (TileJSON, `tiles.openfreemap.org/planet`) was fetched with Python's stock User-Agent `Python-urllib/x.y`. Tile servers block stock library agents; OpenFreeMap allows apps that send a unique User-Agent.
+- **Fix:** every request to the map server sends `Worldmap-HomeAssistant-Addon/<version> (+repo URL)`. Test: `test_tile_index_is_asked_with_our_user_agent`.
+- **Problem:** seit mindestens 03.12. lehnte OpenFreeMap jeden Kachel-Download mit «403 Forbidden» ab. **Ursache:** der Kachel-Index wurde mit dem Standard-Absender von Python geholt. **Fix:** jede Anfrage schickt den Worldmap-Absender.
+
+## Idea (not built, 06.12.): count downloads / Idee (nicht gebaut, 06.12.): Downloads zählen
+
+- **What:** Worldmap is an app, not an integration – Home Assistant pulls the image `ghcr.io/magi1982/worldmap`. The package page on GitHub shows the total downloads (pulls). Idea: a small read-only script `tools/download_stats.py` (or a line in the docs) that shows these numbers; optionally attach a zip to each release only if a companion integration (see above) comes.
+- **Limits:** counts pulls, not users – every update counts again, and our own builds and tests pull too. Repo clone numbers are mostly our own CI and do not show users.
+- **Was:** Worldmap ist eine App, keine Integration – Home Assistant lädt das Image `ghcr.io/magi1982/worldmap`. Die Paket-Seite auf GitHub zeigt die Downloads (Pulls) gesamt. Idee: kleines Skript `tools/download_stats.py` (nur lesend) oder ein Hinweis in der Doku; ein Release-zip erst, falls die Begleit-Integration (oben) kommt.
+- **Grenzen:** zählt Pulls, nicht Nutzer – jedes Update zählt neu, eigene Builds und Tests ziehen auch. Clone-Zahlen des Repos sind fast nur unser eigenes CI.
 
 ## Done in 0.1.0
 
