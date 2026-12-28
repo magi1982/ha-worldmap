@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.1 – 2026-12-28
+
+### Security
+- **Pillow removed:** the image package Pillow 13.0.0 has a known vulnerability (CVE-2026-137940) and there is no fixed version yet. Worldmap does not use Pillow, so the app no longer installs it. Nothing changes for you.
+
 ## 0.19.0 – 2026-12-14
 
 ### Changed
