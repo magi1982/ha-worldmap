@@ -420,3 +420,5 @@ div.drec{cursor:default}.drec .di{font-size:22px}.drec small{display:block;font-
  .mapkind button{min-height:34px;padding:0 10px}
 }
 @media (prefers-reduced-motion:reduce){.tabs button,.mapkind button{transition:none}}
+/* 0.20: a user who may not change anything does not see the buttons for it (the server checks it again) */
+.no-change #addbtn,.no-change #presets,.no-change .trip .ed,.no-change #sd-save,.no-change #sd-pre,.no-change a[href="app.html#people"],.no-change a[href="app.html#style"]{display:none}

@@ -45,7 +45,17 @@ function colorOf(who) {
 }
 
 /* ---------- tabs ---------- */
+/* What this user may not use is not shown. The server checks it again. */
+function rightsUi() {
+  const c = st.cfg || {}, root = document.documentElement;
+  root.classList.toggle('no-admin', !c.is_admin); root.classList.toggle('no-change', !c.can_change);
+  const off = {people: !c.is_admin, notify: !c.is_admin, style: !c.can_change, import: !c.can_change, rules: !c.can_change};
+  document.querySelectorAll('nav button[data-tab]').forEach((b) => (b.hidden = !!off[b.dataset.tab]));
+  $('grid').tBodies[0].inert = !c.can_change;
+}
+function mayOpen(name) { const b = document.querySelector(`nav button[data-tab="${name}"]`); return b ? !b.hidden : !!st.cfg?.can_change; }
 function showTab(name) {
+  if (!mayOpen(name)) name = 'trips';
   document.querySelectorAll('.trpop').forEach((x) => x.remove());
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.id === 'tab-' + name));
@@ -53,7 +63,7 @@ function showTab(name) {
   if (name === 'style') loadStyle();
   if (name === 'notify') loadNotify();
   if (name === 'rules') loadRules();
-  if (name === 'import') { renderSources(); renderAI(); loadImports(); loadConnectors(); }
+  if (name === 'import') { renderSources(); renderAI(); if (st.cfg?.is_admin) { loadImports(); loadConnectors(); } }
   if (!EMBED) history.replaceState(null, '', '#' + name);
 }
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
@@ -695,8 +705,9 @@ async function loadNotify() {
 /* ================================================================ RULES */
 async function loadRules() {
   const box = $('rules');
+  const admin = !!st.cfg?.is_admin;  // the settings below are for administrators only
   let c, rules;
-  try { [c, rules] = await Promise.all([api('api/connectors'), api('api/rules')]); } catch (e) { box.innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  try { [c, rules] = await Promise.all([admin ? api('api/connectors') : {}, api('api/rules')]); } catch (e) { box.innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
   const DAYS = {all: 'alle Tage', weekday: 'unter der Woche', weekend: 'am Wochenende'};
   box.innerHTML = `
   <div class="card wide"><h3>📏 Gelernte Regeln <span class="status">${rules.length}</span></h3>
@@ -723,6 +734,7 @@ async function loadRules() {
   <div class="card wide"><div class="opts"><button class="primary" id="saveQ">Speichern</button><button class="btn" data-sync="rebuild">Reisen neu erkennen</button><span class="small">Personen und Gruppen stellst du unter <a href="#people">Personen &amp; Gruppen</a> ein.</span></div></div>`;
   paint(box); infoize(box);
   box.querySelectorAll('tr[data-id] .rm').forEach((b) => (b.onclick = async () => { const tr = b.closest('tr'); try { await api('api/rules/' + tr.dataset.id, {method: 'DELETE'}); tr.remove(); } catch (e) { toast(e.message); } }));
+  if (!admin) { box.querySelectorAll(':scope > .card:not(:first-child)').forEach((x) => x.remove()); return; }
   const holRow = (a = '', b = '') => `<div class="lrow"><input type="date" class="h1" value="${esc(a)}" aria-label="von"><span>bis</span><input type="date" class="h2" value="${esc(b)}" aria-label="bis"><button class="btn rm" type="button" aria-label="Entfernen">✕</button></div>`;
   const kwRow = (w = '', v = '') => `<div class="lrow"><input class="k1" value="${esc(w)}" placeholder="Wort, z. B. Skilager" maxlength="40" aria-label="Wort"><span>→</span><select class="k2" aria-label="Antwort">${whoList().map((o) => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select><button class="btn rm" type="button" aria-label="Entfernen">✕</button></div>`;
   $('holList').innerHTML = c.school_holidays.map((h) => holRow(...h.split('..'))).join('');
@@ -826,7 +838,9 @@ function route() {
 (async function boot() {
   if (EMBED) document.body.classList.add('embed', 'embed-' + EMBED);
   try { st.cfg = await api('api/config'); } catch (e) { toast(e.message); }
+  rightsUi();
   await refresh().catch((e) => toast(e.message));
+  if (EMBED && !st.cfg?.can_change) { toast('Nur Home-Assistant-Admins dürfen hier etwas ändern', 5000); return; }
   if (EMBED === 'questions') { showTab('questions'); return; }
   if (EMBED === 'new') { wizard(); return; }
   route();

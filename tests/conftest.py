@@ -60,6 +60,7 @@ def engine(db, settings):
 def _no_supervisor(monkeypatch):
     monkeypatch.delenv("SUPERVISOR_TOKEN", raising=False)
     os.environ.pop("SUPERVISOR_TOKEN", None)
+    monkeypatch.setenv("WORLDMAP_DEV", "1")  # like the demo: no Home Assistant user in the request
 
 
 @pytest.fixture(autouse=True)

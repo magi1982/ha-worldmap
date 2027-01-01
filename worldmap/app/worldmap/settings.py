@@ -46,7 +46,8 @@ class Settings:
     school_holidays: list = field(default_factory=list)
     max_upload_mb: int = 200
     log_level: str = "info"
-    edit_rights: str = "everyone"  # 0.18: everyone | admins – who may change things
+    edit_rights: str = "admins"  # 0.18: everyone | admins – who may change things (0.20: default admins)
+    view_rights: str = "everyone"  # 0.20: everyone | admins – who may open Worldmap
 
     @property
     def labels(self) -> list[str]:
@@ -152,5 +153,7 @@ def from_dict(raw: dict) -> Settings:
     if s.notify_mode not in ("off", "instant", "daily", "weekly"):
         s.notify_mode = "weekly"
     if s.edit_rights not in ("everyone", "admins"):
-        s.edit_rights = "everyone"
+        s.edit_rights = "admins"
+    if s.view_rights not in ("everyone", "admins"):
+        s.view_rights = "admins"
     return s

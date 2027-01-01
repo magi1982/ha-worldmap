@@ -24,7 +24,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from . import airports, asking, geosearch, places, routeservice, vague
-from .access import AdminLookup, ha_users, may_change
+from .access import AdminLookup, ha_users, is_admin_user, may_change
 from .atlas import Atlas
 from .db import CONFIDENCE
 from .engine import Engine
@@ -51,6 +51,13 @@ STATIC_FILES = {
     "/regions.json": ("regions.json", "application/json"),
     "/stylespec.js": ("stylespec.js", "text/javascript; charset=utf-8"),
 }
+# 0.20: everything in one file (location history) and the settings of the app
+ADMIN_PATHS = frozenset({"/api/export.worldmap.json.gz", "/api/export.csv", "/api/connectors", "/api/notify_services"})
+NO_VIEW_PAGE = (
+    '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Worldmap</title></head>'
+    '<body style="font-family:sans-serif;padding:24px;color:#888"><p>Nur Administratoren von Home Assistant dürfen Worldmap öffnen.</p>'
+    '<p lang="en">Only administrators of Home Assistant may open Worldmap.</p></body></html>'
+).encode()
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "same-origin",
@@ -221,6 +228,8 @@ def validate_trip(data: dict, partial: bool, cur: dict | None = None) -> dict:
     for k in ("max_km", "lat", "lon", "radius_km"):
         if k in data:
             out[k] = None if data[k] in (None, "") else float(data[k])
+    if out.get("max_km") is not None and not 0 <= out["max_km"] <= 40_100:  # also refuses nan and infinity
+        raise ValueError("max_km out of range")
     if out.get("lat") is not None and not -90 <= out["lat"] <= 90:
         raise ValueError("lat out of range")
     if out.get("lon") is not None and not -180 <= out["lon"] <= 180:
@@ -395,6 +404,9 @@ class App:
         self.engine = engine
         self.allowed_ips = allowed_ips
         self.busy = threading.Lock()
+        self.importing = threading.Lock()  # 0.20: one import at a time – an unpacked file needs a lot of memory
+        self.import_wait = 900.0  # seconds a second file waits for its turn (several files dropped at once)
+        self.dev = os.environ.get("WORLDMAP_DEV") == "1"  # local demo without Home Assistant: a request without a user is allowed
         self.supervisor = Supervisor()
         self.admins = AdminLookup(ha_users)  # 0.18: option "Who may change" = admins
         self.atlas = getattr(engine, "atlas", None) or Atlas(engine, os.environ.get("WORLDMAP_DATA"))
@@ -505,12 +517,41 @@ def make_handler(app: App):
             self._send(HTTPStatus.FORBIDDEN, {"error": "forbidden"})
             return False
 
+        def _rights_ok(self, rights: str) -> bool:
+            user = self.headers.get("X-Remote-User-Id")
+            return (app.dev and not user) or may_change(rights, user, app.admins)
+
         def _can_change(self) -> bool:
-            return may_change(eng.s.edit_rights, self.headers.get("X-Remote-User-Id"), app.admins)
+            return self._rights_ok(eng.s.edit_rights)
+
+        def _is_admin(self) -> bool:
+            user = self.headers.get("X-Remote-User-Id")
+            return (app.dev and not user) or is_admin_user(user, app.admins)
+
+        def _allowed_view(self) -> bool:
+            """0.20: option "Who may look" – without the right, not even the page."""
+            if not self._allowed():
+                return False
+            if self._rights_ok(eng.s.view_rights):
+                return True
+            if self.path.split("?", 1)[0].startswith("/api/"):
+                self._send(
+                    HTTPStatus.FORBIDDEN, {"error": "Nur Home-Assistant-Admins dürfen Worldmap öffnen (Einstellung «Wer darf anschauen»).", "code": "admins_only"}
+                )
+            else:
+                self._send(HTTPStatus.FORBIDDEN, NO_VIEW_PAGE, "text/html; charset=utf-8")
+            return False
+
+        def _admin_only(self) -> bool:
+            """0.20: the whole location history as a file, and the settings of the app: administrators only, whatever the options say."""
+            if self._is_admin():
+                return True
+            self._send(HTTPStatus.FORBIDDEN, {"error": "Das dürfen nur Home-Assistant-Admins.", "code": "admins_only"})
+            return False
 
         def _allowed_change(self) -> bool:
             """0.18: POST, PATCH and DELETE – also the option "Who may change" (admins only)."""
-            if not self._allowed():
+            if not self._allowed_view():  # who may not look must not read or change a trip by its number either
                 return False
             if self._can_change():
                 return True
@@ -601,8 +642,11 @@ def make_handler(app: App):
                 raise OverflowError
             return self.rfile.read(n) if n else b""
 
+        def _ctype(self) -> str:
+            return (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+
         def _json(self):
-            if "application/json" not in (self.headers.get("Content-Type") or ""):
+            if self._ctype() != "application/json":
                 raise ValueError("Content-Type must be application/json")
             return json.loads(self._body(MAX_JSON) or b"{}")
 
@@ -612,9 +656,13 @@ def make_handler(app: App):
 
         # ---------------------------------------------------- GET
         def do_GET(self):  # noqa: N802
-            if not self._allowed():
+            if self.path == "/health" and self.client_address[0] == "127.0.0.1":  # the health check has no user
+                return self._send(HTTPStatus.OK, {"ok": True})
+            if not self._allowed_view():
                 return
             path, q = self._route()
+            if path in ADMIN_PATHS and not self._admin_only():
+                return
             if path in STATIC_FILES:
                 return self._static(path, versioned=q.get("v") == [asset_version()])
             m = EARTH_TILE.fullmatch(path)
@@ -625,7 +673,7 @@ def make_handler(app: App):
             if path == "/api/questions":
                 return self._send(HTTPStatus.OK, eng.db.open_questions())
             if path == "/api/stats":
-                return self._send(HTTPStatus.OK, {**eng.stats(), "routes": eng.route_progress, "routing": eng.s.routing})
+                return self._send(HTTPStatus.OK, {**eng.stats(), "can_change": self._can_change(), "routes": eng.route_progress, "routing": eng.s.routing})
             if path == "/api/config":
                 return self._send(
                     HTTPStatus.OK,
@@ -638,6 +686,7 @@ def make_handler(app: App):
                         "max_upload_mb": eng.s.max_upload_mb,
                         "place_search": eng.s.place_search if eng.s.place_search != "google" or eng.s.google_maps_api_key else "offline",
                         "can_change": self._can_change(),
+                        "is_admin": self._is_admin(),
                     },
                 )
             m = re.fullmatch(r"/api/atlas/(core|tracks|labels|reg)", path)
@@ -720,8 +769,16 @@ def make_handler(app: App):
                 return
             path, q = self._route()
             try:
+                if path in ADMIN_PATHS and not self._admin_only():
+                    return
                 if path == "/api/import":
-                    return self._import(q)
+                    if not app.importing.acquire(timeout=app.import_wait):
+                        self.close_connection = True  # the body stays unread
+                        return self._send(HTTPStatus.CONFLICT, {"error": "Ein anderer Import läuft noch. Bitte warte kurz."})
+                    try:
+                        return self._import(q)
+                    finally:
+                        app.importing.release()
                 if path == "/api/trips":
                     tid = eng.db.upsert_trip(validate_trip(self._json(), partial=False))
                     app.changed()
@@ -923,7 +980,7 @@ def make_handler(app: App):
             return self._send(HTTPStatus.OK, summary)
 
         def _import(self, q):
-            if "application/octet-stream" not in (self.headers.get("Content-Type") or ""):
+            if self._ctype() != "application/octet-stream":
                 raise ValueError("Content-Type must be application/octet-stream")
             person = (q.get("person", [""])[0] or "").strip()
             if person and person not in eng.s.labels:

@@ -7,3 +7,4 @@ pip-audit -r worldmap/requirements.txt -r requirements-dev.txt
 for f in worldmap/app/worldmap/static/*.js; do node --check "$f"; done
 python tools/privacy_check.py
 zizmor --offline --min-severity low .github/workflows/
+python .github/scripts/security_check.py

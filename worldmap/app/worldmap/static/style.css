@@ -327,3 +327,7 @@ textarea.aiprompt{width:100%;box-sizing:border-box;font:12.5px/1.45 ui-monospace
 .presets-card .opts{display:flex;flex-direction:column;gap:6px}
 .presets-card .opts button{width:100%;white-space:normal;min-height:40px}
 .presets-card .pdef[aria-pressed=true]{border-color:#E0A820;color:#B07800;font-weight:800}
+/* 0.20: what a user may not do is not shown (the server checks it again) */
+.no-admin a[href^="api/export"], .no-admin .backup, .no-admin #connHead, .no-admin #conn, .no-admin #pastImports, .no-admin #pastHead,
+.no-admin [data-act="ot"], .no-admin [data-goto="people"],
+.no-change #gridAdd, .no-change #gridDel, .no-change #gridPaste, .no-change #tab-trips .hint { display: none; }

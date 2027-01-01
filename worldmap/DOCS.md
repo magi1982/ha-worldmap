@@ -9,8 +9,11 @@ All your trips on one map. Open **Worldmap** in the sidebar.
 3. **Questions** – answer "who was there?" for new trips.
 4. **+ Trip by hand** – add old trips without any data; they appear as an estimated area on the map.
 
-**Who may change** (option `edit_rights`): `everyone` (default) or `admins` – then only Home Assistant
-administrators may change settings, trips and imports; everybody else may only look.
+**Who may change** (option `edit_rights`): `admins` (default) – only Home Assistant administrators may change trips
+and imports, everybody else may only look. `everyone` – every user may change them.
+**Who may look** (option `view_rights`): `everyone` (default) or `admins` – then only administrators may open Worldmap.
+Worldmap shows where people were. Choose `admins` if guests or children have their own Home Assistant user.
+Exports and the app settings are always for administrators only.
 
 Privacy: all data stays in this app (`/data`, included in backups; map tiles and caches are left out). The only downloads are OpenStreetMap
 map tiles by tile number (for the rail and road network), cached afterwards.
