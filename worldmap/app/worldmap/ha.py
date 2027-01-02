@@ -31,7 +31,7 @@ class HomeAssistant:
         req = urllib.request.Request(self.base + path, data=data, method=method)  # nosec B310 - fixed base URL
         req.add_header("Authorization", f"Bearer {self.token}")
         req.add_header("Content-Type", "application/json")
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:  # nosec B310
+        with urllib.request.urlopen(req, timeout=self.timeout) as r:  # nosec B310 - fixed base URL
             raw = r.read(50_000_000)
         return json.loads(raw) if raw else None
 
@@ -151,7 +151,7 @@ class Supervisor:
         req = urllib.request.Request(self.base + path, data=data, method=method)  # nosec B310 - fixed base URL
         req.add_header("Authorization", f"Bearer {self.token}")
         req.add_header("Content-Type", "application/json")
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:  # nosec B310
+        with urllib.request.urlopen(req, timeout=self.timeout) as r:  # nosec B310 - fixed base URL
             return json.loads(r.read(5_000_000) or b"null")
 
     def info(self) -> dict:

@@ -103,7 +103,13 @@ configuration:
   edit_rights:
     name: Who may change
     description: >-
-      everyone = every Home Assistant user who can open Worldmap may change settings, trips and imports (as before).
-      admins = only Home Assistant administrators may change things; everybody else may only look.
+      everyone = every Home Assistant user who can open Worldmap may change trips and imports.
+      admins (default) = only Home Assistant administrators may change things; everybody else may only look.
+      Exports and the connections are always for administrators only.
+  view_rights:
+    name: Who may look
+    description: >-
+      everyone (default) = every Home Assistant user sees the map, the trips and the places.
+      admins = only Home Assistant administrators may open Worldmap.
 network:
   8098/tcp: OwnTracks (optional). Open it only in your local network. OwnTracks uses plain HTTP, so the password can be read in your local network.

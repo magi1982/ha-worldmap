@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.20.0 – 2027-01-01
+
+### Security
+- **Exports only for administrators.** Only Home Assistant administrators can download the location history (package and CSV) and see or change the connections.
+- **`edit_rights` is now `admins` by default.** Other users can look at the map but cannot change trips. To let all users change trips, set the option to `everyone`. An option that you saved before stays as it is: check it after the update.
+- **New option `view_rights`.** Set it to `admins` if only administrators may open Worldmap. The default is `everyone`, as before.
+- **Buttons.** A user who may not change anything no longer sees the buttons for it.
+- **Imports.** Worldmap runs one import at a time.
+- **Input checks.** Worldmap checks the distance of a trip and the type of each request more strictly.
+
 ## 0.19.1 – 2026-12-28
 
 ### Security

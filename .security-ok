@@ -1,0 +1,91 @@
+# Findings of .github/scripts/security_check.py that are known. Changed code is a new finding.
+bandit:B108|tools/demo.py|65b91ef0  # folder for the demo data, only on the developer's computer
+semgrep:detect-insecure-websocket|worldmap/app/worldmap/access.py|28a0230f  # internal network of the Supervisor
+semgrep:detect-non-literal-fs-filename|tools/earthtiles/gen.js|e024ba2d  # developer tool, not shipped
+semgrep:dynamic-urllib-use-detected|worldmap/app/worldmap/geosearch.py|0b401122  # fixed hosts, scheme checked
+semgrep:dynamic-urllib-use-detected|worldmap/app/worldmap/ha.py|29c8628f|x2  # fixed base URL of Home Assistant or the Supervisor
+semgrep:dynamic-urllib-use-detected|worldmap/app/worldmap/netmatch.py|02182ec0  # fixed hosts, scheme checked
+semgrep:dynamic-urllib-use-detected|worldmap/app/worldmap/netmatch.py|248875da  # fixed hosts, scheme checked
+semgrep:dynamic-urllib-use-detected|worldmap/app/worldmap/routeservice.py|0b401122  # fixed hosts, scheme checked
+semgrep:formatted-sql-query|worldmap/app/worldmap/db.py|7ec9e2da  # only fixed column names and placeholders, values are parameters
+semgrep:formatted-sql-query|worldmap/app/worldmap/db.py|c32ac713  # only fixed column names and placeholders, values are parameters
+semgrep:formatted-sql-query|worldmap/app/worldmap/db.py|f2d48b84  # only fixed column names and placeholders, values are parameters
+semgrep:formatted-sql-query|worldmap/app/worldmap/db.py|f4593661  # only fixed column names and placeholders, values are parameters
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|02895126|x2  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|091f2143  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|098830c9  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|1e906ec6  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|454ccc23  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|4614579d  # values escaped with esc(), numbers or fixed texts
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|50016fe7  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|506c10b3  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|50d7a997  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|53fe0a46  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|647099b4  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|6ed74945  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|73e6182c  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|79469681  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|7d9f0cdf  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|8a5853c8  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|8b63efea  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|8c9eb260  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|8f7d4286  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|93395653  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|9697851e  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|a5c83757  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|aed8bc1b  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|afd644e7  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|bf863035  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|f51192e7  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|fa80fe7e  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|fc9124ef  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/app.js|fcaff87b  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|00b6d46f  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|0b5c1722  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|2196a4ad  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|22cc401b  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|263b2b88  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|2c57cac7  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|2c7ee2bf  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|30b28bc1  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|40534221|x2  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|44992ff8  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|4b2323af  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|58df0d84  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|6424d1f3  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|64d99e05  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|7011dec1  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|73ba066e  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|77c54bb0  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|7954032b  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|7e4c1a06  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|7fcf0e29  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|8eaf1e6a  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|9ce11a36  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|aa9af94b  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|ad7d30e8  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|b3b011da  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|ba7ad213  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|c61f94da  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|ca0a85bb  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|cc57f835  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|d3126905  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|f1ebe16a  # values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|worldmap/app/worldmap/static/atlas.js|f368a177  # values escaped with esc(), read for the security pass 2027-01
+semgrep:missing-user|worldmap/Dockerfile|eb72efba  # Home Assistant apps start as root, AppArmor and no extra rights
+semgrep:part-not-read|tools/earthtiles/core.js|4f4d8808  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|tools/earthtiles/core.js|69cef210  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|worldmap/app/worldmap/static/atlas.js|1451918a  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|worldmap/app/worldmap/static/atlas.js|295b8646  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|worldmap/app/worldmap/static/atlas.js|49d22278  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|worldmap/app/worldmap/static/atlas.js|73f424c6  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|worldmap/app/worldmap/static/atlas.js|86075cec  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|worldmap/app/worldmap/static/atlas.js|950347a8  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|worldmap/app/worldmap/static/atlas.js|c48d35f5  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|worldmap/app/worldmap/static/atlas.js|c637d115  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|worldmap/app/worldmap/static/atlas.js|cdfe99ca  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|worldmap/app/worldmap/static/atlas.js|d1eb0da4  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|worldmap/app/worldmap/static/atlas.js|e938eedf  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:path-join-resolve-traversal|tools/earthtiles/gen.js|e024ba2d  # developer tool, not shipped
+semgrep:prototype-pollution-loop|worldmap/app/worldmap/static/stylespec.js|ee97fa38  # keys __proto__, constructor and prototype are refused
+semgrep:raw-html-join|worldmap/app/worldmap/static/app.js|091f2143  # values escaped with esc() before the join

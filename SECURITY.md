@@ -8,6 +8,7 @@ Do not open a public issue. You will get an answer within 7 days.
 ## Design
 
 - The web UI is only reachable through Home Assistant Ingress; the server accepts connections from the Ingress proxy only (`172.30.32.2`).
+- Roles: exports of the location history and the app settings need a Home Assistant administrator. Changes too (option `edit_rights`, default `admins`). Looking is open to every Home Assistant user, or only to administrators (option `view_rights`). No user or no answer from Home Assistant: refused.
 - No secrets in the repository. The add-on uses the `SUPERVISOR_TOKEN` provided at runtime.
 - All database access is parameterised; all user input is validated and size-limited.
 - XML imports (GPX/KML) are parsed with defusedxml and reject DTDs, entities and external references (XXE, billion laughs); CSV exports neutralise spreadsheet formulas.
@@ -26,3 +27,8 @@ Do not open a public issue. You will get an answer within 7 days.
 Location history is personal. It is stored only in the add-on's `/data` folder (included in Home Assistant backups).
 The repository contains invented sample data only.
 - Own AppArmor profile (`worldmap/apparmor.txt`): read-only system and code, writes only to `/data` and temporary files, no mount, no ptrace, no admin capabilities. Together with Ingress this gives the highest security rating Home Assistant hands out (8).
+
+## Updates
+
+Known gaps in packages: critical and high within 7 days, all others within 30 days. A weekly check looks for them.
+Every scanner must first find a planted error (`.github/scripts/security_check.py`). If it does not, the check is red.

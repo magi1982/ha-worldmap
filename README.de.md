@@ -136,7 +136,8 @@ Alles lässt sich in der App (⚙️ **Einstellungen**) oder in der App-Konfigur
 | `hint_keywords` | – | `Wort=Antwort` – wird vorgeschlagen, wenn ein Datei- oder Ordnername das Wort enthält |
 | `routing` | `tiles` | `tiles` = Bahn-/Strassennetz aus OpenStreetMap-Kacheln (nach dem ersten Laden lokal); `off` |
 | `notify_service` / `notify_mode` | – / `weekly` | z. B. `notify.mobile_app_handy`; `off`, `instant`, `daily`, `weekly` |
-| `edit_rights` | `everyone` | wer Einstellungen, Reisen und Importe ändern darf: `everyone` oder `admins` (nur Home-Assistant-Admins; alle anderen dürfen nur anschauen) |
+| `edit_rights` | `admins` | wer Reisen und Importe ändern darf: `admins` (nur Home-Assistant-Admins; alle anderen dürfen nur anschauen) oder `everyone` (alle) |
+| `view_rights` | `everyone` | wer Worldmap öffnen darf: `everyone` (alle) oder `admins` |
 
 ## Datenschutz & Sicherheit
 
@@ -145,7 +146,8 @@ Alles lässt sich in der App (⚙️ **Einstellungen**) oder in der App-Konfigur
   sind nicht im Backup; vor einem Backup schreibt Worldmap die Datenbank in eine vollständige Datei.
 - Die Oberfläche ist nur über Home Assistant Ingress erreichbar. Der optionale OwnTracks-Port nimmt nur angemeldete `POST`s an.
   OwnTracks nutzt einfaches HTTP: Im eigenen Netz ist das Passwort lesbar. Öffne Port 8098 nur im eigenen Netz.
-- Option `edit_rights: admins`: Nur Home-Assistant-Admins dürfen in Worldmap etwas ändern.
+- Nur Home-Assistant-Admins dürfen etwas ändern, den Standortverlauf exportieren und die App-Einstellungen sehen. Mit der Option `edit_rights: everyone` dürfen alle Benutzer Reisen und Importe ändern.
+- Alle Home-Assistant-Benutzer können die Karte anschauen. Die Option `view_rights: admins` verhindert das.
 - Ein Health-Check prüft den Webserver. Mit eingeschaltetem *Watchdog* auf der App-Seite startet der Supervisor Worldmap neu, wenn er nicht mehr antwortet.
 - Eingabeprüfung, parametrisiertes SQL, XXE-sicheres XML, CSV-Export ohne Formel-Einschleusung, Content-Security-Policy, escapte Ausgaben.
 - CI: Tests, Ruff, Bandit, pip-audit, CodeQL, Dependabot, Home-Assistant-App-Linter und ein Datenschutz-Check. Siehe [SECURITY.md](SECURITY.md).
@@ -167,7 +169,7 @@ Alles lässt sich in der App (⚙️ **Einstellungen**) oder in der App-Konfigur
 pip install -r requirements-dev.txt
 python -m pytest
 python tools/demo.py /tmp/demo        # erfundene Beispieldaten
-WORLDMAP_DATA=/tmp/demo WORLDMAP_ALLOWED_IPS=127.0.0.1 PYTHONPATH=worldmap/app python -m worldmap
+WORLDMAP_DATA=/tmp/demo WORLDMAP_ALLOWED_IPS=127.0.0.1 WORLDMAP_DEV=1 PYTHONPATH=worldmap/app python -m worldmap
 # http://127.0.0.1:8099 öffnen
 ```
 

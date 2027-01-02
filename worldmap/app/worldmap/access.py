@@ -1,12 +1,13 @@
-"""0.18: who may change things in Worldmap (option ``edit_rights``).
+"""Who may change things in Worldmap (option ``edit_rights``, 0.18) and who may look (``view_rights``, 0.20).
 
-``everyone`` (default, as before): every Home Assistant user who can open Worldmap may change and delete.
-``admins``: only Home Assistant administrators may change settings, trips and imports; everybody else may look.
+``admins`` (default of ``edit_rights`` since 0.20): only Home Assistant administrators.
+``everyone`` (default of ``view_rights``): every Home Assistant user who can open Worldmap.
+Exports and the app settings are for administrators only, whatever the options say.
 
 The Ingress proxy of the Supervisor sends the user as ``X-Remote-User-Id``. Only the Ingress proxy may connect
 (IP allow-list), so the header cannot be set by a browser. Whether that user is an administrator is asked from
 Home Assistant (WebSocket ``config/auth/list``) and kept for a few minutes. If the answer is missing, a change is
-refused (fail closed) – looking at the map always works.
+refused (fail closed).
 """
 
 from __future__ import annotations
@@ -60,12 +61,14 @@ class AdminLookup:
             return user_id in self._admins
 
 
+def is_admin_user(user_id: str | None, lookup: AdminLookup) -> bool:
+    """No Ingress user, or Home Assistant did not answer: no (fail closed)."""
+    return bool(user_id and USER_ID_RE.match(user_id)) and lookup.is_admin(user_id or "") is True
+
+
 def may_change(rights: str, user_id: str | None, lookup: AdminLookup) -> bool:
-    if rights != "admins":
-        return True
-    if not user_id or not USER_ID_RE.match(user_id):
-        return False  # no Ingress user: refuse (fail closed)
-    return lookup.is_admin(user_id) is True
+    """The same rule for ``edit_rights`` and ``view_rights``. Only the exact word opens it to everybody."""
+    return rights == "everyone" or is_admin_user(user_id, lookup)
 
 
 # ------------------------------------------------------------------ Home Assistant WebSocket (one request)

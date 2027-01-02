@@ -1,6 +1,6 @@
 """Create a demo database with invented people and trips (for screenshots and local testing).
 
-    python tools/demo.py /tmp/demo && WORLDMAP_DATA=/tmp/demo WORLDMAP_ALLOWED_IPS=127.0.0.1 \
+    python tools/demo.py /tmp/demo && WORLDMAP_DATA=/tmp/demo WORLDMAP_ALLOWED_IPS=127.0.0.1 WORLDMAP_DEV=1 \
         PYTHONPATH=worldmap/app python -m worldmap
 
 Everything here is invented: the people "Alex" and "Sam", their home (a public square in a

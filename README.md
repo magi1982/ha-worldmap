@@ -136,7 +136,8 @@ Everything can be set in the app (⚙️ **Settings**) or in the app configurati
 | `hint_keywords` | – | `word=answer` – suggested when a file or folder name contains the word |
 | `routing` | `tiles` | `tiles` = rail/road network from OpenStreetMap tiles (local after the first download); `off` |
 | `notify_service` / `notify_mode` | – / `weekly` | e.g. `notify.mobile_app_phone`; `off`, `instant`, `daily`, `weekly` |
-| `edit_rights` | `everyone` | who may change settings, trips and imports: `everyone` or `admins` (only Home Assistant administrators; everybody else may only look) |
+| `edit_rights` | `admins` | who may change trips and imports: `admins` (only Home Assistant administrators; everybody else may only look) or `everyone` |
+| `view_rights` | `everyone` | who may open Worldmap: `everyone` or `admins` |
 
 ## Privacy & security
 
@@ -145,7 +146,8 @@ Everything can be set in the app (⚙️ **Settings**) or in the app configurati
   before a backup, Worldmap writes its database into one complete file.
 - The UI is only reachable through Home Assistant Ingress. The optional OwnTracks port accepts only authenticated `POST`s.
   OwnTracks uses plain HTTP: in your local network the password can be read. Open port 8098 only in your local network.
-- Option `edit_rights: admins`: only Home Assistant administrators may change things in Worldmap.
+- Only Home Assistant administrators may change things, export the location history and see the app settings. The option `edit_rights: everyone` lets every user change trips and imports.
+- Every Home Assistant user can look at the map. The option `view_rights: admins` stops that.
 - A health check watches the web server. With *Watchdog* switched on in the app page, the Supervisor restarts Worldmap when it stops answering.
 - Input validation, parameterised SQL, XXE-safe XML, CSV-injection-safe export, Content-Security-Policy, escaped output.
 - CI: tests, Ruff, Bandit, pip-audit, CodeQL, Dependabot, Home Assistant app linter and a privacy guard. See [SECURITY.md](SECURITY.md).
@@ -167,7 +169,7 @@ Everything can be set in the app (⚙️ **Settings**) or in the app configurati
 pip install -r requirements-dev.txt
 python -m pytest
 python tools/demo.py /tmp/demo        # invented sample data
-WORLDMAP_DATA=/tmp/demo WORLDMAP_ALLOWED_IPS=127.0.0.1 PYTHONPATH=worldmap/app python -m worldmap
+WORLDMAP_DATA=/tmp/demo WORLDMAP_ALLOWED_IPS=127.0.0.1 WORLDMAP_DEV=1 PYTHONPATH=worldmap/app python -m worldmap
 # open http://127.0.0.1:8099
 ```
 

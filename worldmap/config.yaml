@@ -1,5 +1,5 @@
 name: Worldmap
-version: "0.19.1"
+version: "0.20.0"
 slug: worldmap
 description: Your trips on a map – from Home Assistant, OwnTracks and Google exports, with smart questions. Works offline.
 url: https://github.com/magi1982/ha-worldmap
@@ -13,7 +13,7 @@ homeassistant: "2024.12.0"
 ingress: true
 panel_icon: mdi:earth
 panel_title: Worldmap
-panel_admin: false  # every Home Assistant user sees Worldmap; who may change things is the option "edit_rights"
+panel_admin: false  # every Home Assistant user sees Worldmap; who may open it is the option "view_rights", who may change things is "edit_rights"
 # 0.18: map tiles and caches are downloaded or rebuilt again – they do not belong into a backup
 backup_exclude:
   - "*/tiles/*"
@@ -56,7 +56,8 @@ options:
   school_holidays: []
   max_upload_mb: 200
   log_level: info
-  edit_rights: everyone
+  edit_rights: admins
+  view_rights: everyone
 schema:
   persons:
     - entity: match(^(person|device_tracker)\.[a-z0-9_]+$)?
@@ -103,3 +104,4 @@ schema:
   max_upload_mb: int(1,2000)
   log_level: list(debug|info|warning|error)
   edit_rights: list(everyone|admins)
+  view_rights: list(everyone|admins)?

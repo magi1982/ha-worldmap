@@ -28,7 +28,7 @@ CHILD = "b" * 32
 def test_versions_and_changelog_match():
     cfg = yaml.safe_load((ADDON / "config.yaml").read_text(encoding="utf-8"))
     py = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert cfg["version"] == __version__ == py["project"]["version"] == "0.19.1"
+    assert cfg["version"] == __version__ == py["project"]["version"] == "0.20.0"
     log = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     assert "## 0.19.1 – 2026-12-28" in log
     assert "## 0.19.0 – 2026-12-14" in log
@@ -41,7 +41,7 @@ def test_config_watchdog_backup_builder():
     assert "watchdog" not in cfg  # obsolete: the Dockerfile has a HEALTHCHECK
     assert {"*/tiles/*", "*/atlas-*.json.gz", "*/est-roads.json.gz"} <= set(cfg["backup_exclude"])
     assert cfg["backup_pre"] == "python3 -m worldmap.backup"
-    assert cfg["homeassistant"] and cfg["options"]["edit_rights"] == "everyone"
+    assert cfg["homeassistant"] and cfg["options"]["edit_rights"] == "admins" and cfg["options"]["view_rights"] == "everyone"
     assert cfg["schema"]["edit_rights"] == "list(everyone|admins)"
     assert not (ADDON / "build.yaml").exists()
     assert cfg["image"] == "ghcr.io/magi1982/worldmap"  # 0.18.1: pre-built image
@@ -65,9 +65,10 @@ def test_every_option_and_port_is_translated(lang):
 
 # ------------------------------------------------------------------ who may change
 def test_settings_edit_rights():
-    assert from_dict({}).edit_rights == "everyone"
+    assert from_dict({}).edit_rights == "admins" and from_dict({}).view_rights == "everyone"
     assert from_dict({"edit_rights": "admins"}).edit_rights == "admins"
-    assert from_dict({"edit_rights": "nobody"}).edit_rights == "everyone"
+    assert from_dict({"edit_rights": "nobody"}).edit_rights == "admins"  # a wrong word never opens it
+    assert from_dict({"view_rights": "nobody"}).view_rights == "admins"
 
 
 def test_admin_lookup_and_cache():
@@ -113,7 +114,7 @@ def test_server_refuses_changes_for_non_admins(rights_server):
 
     url, engine = rights_server
     trip = {"start_date": "2025-07-01", "end_date": "2025-07-03", "destination": "Beispielstadt", "lat": 46.0, "lon": 7.0}
-    # default: everyone may change (as before)
+    engine.s = from_dict({**engine.s.__dict__, "edit_rights": "everyone"})
     st, raw, _ = call(url + "/api/trips", "POST", trip, headers={"X-Remote-User-Id": CHILD})
     assert st == 201, raw
     tid = json.loads(raw)["id"]
@@ -124,13 +125,104 @@ def test_server_refuses_changes_for_non_admins(rights_server):
         st, raw, _ = call(url + path, method, body, headers={"X-Remote-User-Id": CHILD})
         assert st == 403 and json.loads(raw)["code"] == "admins_only", (method, path)
     st, _, _ = call(url + "/api/trips", headers={"X-Remote-User-Id": CHILD})
-    assert st == 200  # looking always works
+    assert st == 200  # looking is open by default
     st, raw, _ = call(url + "/api/config", headers={"X-Remote-User-Id": ADMIN})
     assert json.loads(raw)["can_change"] is True
     st, _, _ = call(url + f"/api/trips/{tid}", "PATCH", {"destination": "Beispieldorf"}, headers={"X-Remote-User-Id": ADMIN})
     assert st == 200
     st, _, _ = call(url + f"/api/trips/{tid}", "DELETE", headers={"X-Remote-User-Id": ADMIN})
     assert st == 200
+
+
+def test_exports_and_settings_need_an_administrator(rights_server, monkeypatch):
+    """0.20: even when everybody may change trips."""
+    from tests.test_server import call
+
+    url, engine = rights_server
+    engine.s = from_dict({**engine.s.__dict__, "edit_rights": "everyone"})
+    for path in ("/api/export.worldmap.json.gz", "/api/export.csv", "/api/connectors", "/api/notify_services", "/api/export.csv/", "/api/export.csv?x=1"):
+        st, raw, _ = call(url + path, headers={"X-Remote-User-Id": CHILD})
+        assert st == 403 and json.loads(raw)["code"] == "admins_only", path
+        assert call(url + path, headers={"X-Remote-User-Id": "../x"})[0] == 403, path
+        assert call(url + path, headers={"X-Remote-User-Id": ADMIN})[0] == 200, path
+    assert call(url + "/api/connectors", "POST", {"routing": "off"}, headers={"X-Remote-User-Id": CHILD})[0] == 403
+
+
+def test_without_demo_switch_a_request_without_user_is_refused(engine, tmp_path, monkeypatch):
+    from tests.test_server import call
+
+    monkeypatch.setenv("WORLDMAP_DATA", str(tmp_path))
+    monkeypatch.delenv("WORLDMAP_DEV")
+    monkeypatch.setattr("worldmap.server.ha_users", lambda: (_ for _ in ()).throw(RuntimeError("offline")))
+    httpd = serve(engine, host="127.0.0.1", port=0, allowed_ips={"127.0.0.1"})
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{httpd.server_address[1]}"
+    try:
+        assert call(url + "/api/export.csv")[0] == 403
+        assert call(url + "/api/export.csv", headers={"X-Remote-User-Id": ADMIN})[0] == 403  # Home Assistant does not answer
+        assert call(url + "/api/trips")[0] == 200
+    finally:
+        httpd.shutdown()
+
+
+def test_view_rights_close_everything(rights_server):
+    from tests.test_server import call
+
+    url, engine = rights_server
+    engine.s = from_dict({**engine.s.__dict__, "view_rights": "admins"})
+    for path in ("/", "/atlas.js", "/api/trips", "/api/tracks", "/api/atlas/core", "/api/stats", "/api/questions", "/api/config", "/api/rules"):
+        assert call(url + path, headers={"X-Remote-User-Id": CHILD})[0] == 403, path
+        assert call(url + path, headers={"X-Remote-User-Id": ADMIN})[0] == 200, path
+    assert "administrators" in call(url + "/", headers={"X-Remote-User-Id": CHILD})[1].decode()
+
+
+def test_view_rights_also_cover_changes_and_health_stays_open(rights_server):
+    """Who may not look must not read a trip through PATCH, even when everybody may change trips."""
+    from tests.test_server import call
+
+    url, engine = rights_server
+    trip = {"start_date": "2025-07-01", "end_date": "2025-07-03", "destination": "Beispielstadt", "lat": 46.0, "lon": 7.0}
+    tid = json.loads(call(url + "/api/trips", "POST", trip, headers={"X-Remote-User-Id": ADMIN})[1])["id"]
+    engine.s = from_dict({**engine.s.__dict__, "view_rights": "admins", "edit_rights": "everyone"})
+    for method, path, body in (("POST", "/api/trips", trip), ("PATCH", f"/api/trips/{tid}", {}), ("DELETE", f"/api/trips/{tid}", None)):
+        st, raw, _ = call(url + path, method, body, headers={"X-Remote-User-Id": CHILD})
+        assert st == 403 and "Beispielstadt" not in raw.decode(), (method, path)
+    st, raw, _ = call(url + "/health")  # the container checks itself, without a user
+    assert st == 200 and json.loads(raw) == {"ok": True}
+    assert "/health'" in (Path(__file__).parents[1] / "worldmap" / "Dockerfile").read_text()
+
+
+def test_trip_distance_and_content_type(rights_server):
+    from tests.test_server import call
+
+    url, _ = rights_server
+    trip = {"start_date": "2025-07-01", "end_date": "2025-07-03", "destination": "Beispielstadt", "lat": 46.0, "lon": 7.0}
+    for bad in ("nan", "inf", -1, 50_000):
+        assert call(url + "/api/trips", "POST", {**trip, "max_km": bad})[0] == 400, bad
+    assert call(url + "/api/trips", "POST", {**trip, "max_km": 120.5})[0] == 201
+    assert call(url + "/api/trips", "POST", trip, headers={"Content-Type": "text/plain; application/json"})[0] == 400
+
+
+def test_one_import_at_a_time(engine, tmp_path, monkeypatch):
+    from worldmap.server import App, make_handler
+
+    app = App(engine, {"127.0.0.1"})
+    app.importing.acquire()
+    app.import_wait = 0.1
+    monkeypatch.setattr("worldmap.server.App", lambda *_: app)
+    assert make_handler(app)
+    from tests.test_server import call
+
+    httpd = serve(engine, host="127.0.0.1", port=0, allowed_ips={"127.0.0.1"})
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{httpd.server_address[1]}/api/import"
+    try:
+        assert call(url, "POST", {}, headers={"Content-Type": "application/octet-stream"})[0] == 409
+        app.importing.release()
+        assert call(url, "POST", {}, headers={"Content-Type": "application/octet-stream"})[0] == 422
+        assert app.importing.acquire(timeout=5)  # free again after a refused file (the answer comes just before)
+    finally:
+        httpd.shutdown()
 
 
 # ------------------------------------------------------------------ Home Assistant user list over WebSocket

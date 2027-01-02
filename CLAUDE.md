@@ -19,7 +19,7 @@ pip-audit -r worldmap/requirements.txt -r requirements-dev.txt
 for f in worldmap/app/worldmap/static/*.js; do node --check "$f"; done
 python tools/privacy_check.py
 # demo (invented data) on port 8781 – never 8765, 8097–8099 are taken by other projects:
-python tools/demo.py /tmp/demo && WORLDMAP_DATA=/tmp/demo WORLDMAP_ALLOWED_IPS=127.0.0.1 WORLDMAP_PORT=8781 PYTHONPATH=worldmap/app python -m worldmap
+python tools/demo.py /tmp/demo && WORLDMAP_DATA=/tmp/demo WORLDMAP_ALLOWED_IPS=127.0.0.1 WORLDMAP_DEV=1 WORLDMAP_PORT=8781 PYTHONPATH=worldmap/app python -m worldmap
 ```
 Check that the port is free before you start the demo, and stop it when you are done.
 
